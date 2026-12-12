@@ -199,6 +199,8 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
 - **Errors:** `400`, `401`, `403`, `404 NOT_FOUND`.
 
 ### `POST /api/events/:id/book` (Authenticated)
+- **Authentication and CSRF:** Requires an authenticated `USER` or `ADMIN` session and the CSRF cookie
+  value in `X-CSRF-Token`. The authenticated identity is taken only from the verified session JWT.
 - **Request:**
   ```json
   {
@@ -221,7 +223,13 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
     "remainingSeats": 98
   }
   ```
-- **Errors:** `400` (invalid `tickets` or event ID), `401`, `404` (event not found), `409 CONFLICT` (sold out / insufficient seats / past event).
+- **Pricing:** The server reads the event's current ticket price inside the booking transaction and stores the
+  calculated total on the booking, so later event price changes do not change booking history.
+- **Concurrency:** PostgreSQL conditionally decrements inventory only when enough seats remain, then creates the
+  booking in the same transaction. Failed booking persistence rolls back the decrement; concurrent requests cannot
+  oversell inventory.
+- **Errors:** `400` (invalid `tickets` or event ID), `401`, `404` (event not found), `409 CONFLICT` (sold out /
+  insufficient seats / past event).
 
 ### `GET /api/bookings/me` (Authenticated)
 - **Success (`200 OK`):**

@@ -1,0 +1,44 @@
+import type { Express } from 'express';
+import { sendValidationError } from '../../http/validation.js';
+import { authenticate } from '../../middleware/authenticate.js';
+import { authorize } from '../../middleware/authorize.js';
+import { csrfProtection } from '../../middleware/csrf-protection.js';
+import { createBooking } from './booking.service.js';
+import type { BookingRepository } from './booking.repository.js';
+import { bookingCreationSchema } from './booking.validation.js';
+import { eventIdSchema } from '../events/event.validation.js';
+
+type BookingRouteOptions = {
+  bookingRepository: BookingRepository;
+  jwtSecret: string;
+  cookieName: string;
+  csrfCookieName: string;
+};
+
+export function registerBookingRoutes(app: Express, options: BookingRouteOptions) {
+  app.post(
+    '/api/events/:id/book',
+    authenticate({ cookieName: options.cookieName, jwtSecret: options.jwtSecret }),
+    authorize('USER', 'ADMIN'),
+    csrfProtection(options.csrfCookieName),
+    async (request, response) => {
+      const parsedId = eventIdSchema.safeParse(request.params.id);
+      if (!parsedId.success) {
+        sendValidationError(response, parsedId.error.issues);
+        return;
+      }
+
+      const parsed = bookingCreationSchema.safeParse(request.body);
+      if (!parsed.success) {
+        sendValidationError(response, parsed.error.issues);
+        return;
+      }
+
+      const result = await createBooking(
+        { userId: request.user!.id, eventId: parsedId.data, tickets: parsed.data.tickets },
+        options.bookingRepository,
+      );
+      response.status(201).json(result);
+    },
+  );
+}
