@@ -23,6 +23,7 @@ describe('event search service', () => {
       listUpcoming: vi.fn(),
       search: vi.fn().mockResolvedValue({ events: [event], total: 1 }),
       findById: vi.fn(),
+      update: vi.fn(),
     };
     const input = {
       name: 'jazz',

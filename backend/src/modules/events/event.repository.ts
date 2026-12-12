@@ -1,5 +1,5 @@
 import { Prisma, PrismaClient, type EventCategory } from '@prisma/client';
-import { ConflictError } from '../../errors/app-error.js';
+import { ConflictError, NotFoundError } from '../../errors/app-error.js';
 
 export type EventRecord = {
   id: string;
@@ -40,11 +40,20 @@ export type SearchEventsInput = ListUpcomingEventsInput & {
   maxPrice?: number;
 };
 
+export type UpdateEventInput = {
+  name?: string;
+  venue?: string;
+  category?: EventCategory;
+  eventDateTime?: Date;
+  ticketPrice?: number;
+};
+
 export interface EventRepository {
   create(input: CreateEventInput): Promise<EventRecord>;
   listUpcoming(input: ListUpcomingEventsInput): Promise<{ events: EventRecord[]; total: number }>;
   search(input: SearchEventsInput): Promise<{ events: EventRecord[]; total: number }>;
   findById(id: string): Promise<EventRecord | null>;
+  update(id: string, input: UpdateEventInput): Promise<EventRecord>;
 }
 
 export class PrismaEventRepository implements EventRepository {
@@ -101,5 +110,19 @@ export class PrismaEventRepository implements EventRepository {
 
   findById(id: string) {
     return this.database.event.findUnique({ where: { id } });
+  }
+
+  async update(id: string, input: UpdateEventInput) {
+    try {
+      return await this.database.event.update({ where: { id }, data: input });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictError('Event code already exists.');
+      }
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw new NotFoundError('Event not found.');
+      }
+      throw error;
+    }
   }
 }

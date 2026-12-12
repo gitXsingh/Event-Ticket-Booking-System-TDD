@@ -4,13 +4,20 @@ import { sendValidationError } from '../../http/validation.js';
 import { authenticate } from '../../middleware/authenticate.js';
 import { authorize } from '../../middleware/authorize.js';
 import { csrfProtection } from '../../middleware/csrf-protection.js';
-import { createEvent, getEventById, listUpcomingEvents, searchEvents } from './event.service.js';
+import {
+  createEvent,
+  getEventById,
+  listUpcomingEvents,
+  searchEvents,
+  updateEvent,
+} from './event.service.js';
 import type { EventRepository } from './event.repository.js';
 import {
   eventCreationSchema,
   eventIdSchema,
   eventListingQuerySchema,
   eventSearchQuerySchema,
+  eventUpdateSchema,
 } from './event.validation.js';
 
 type EventRouteOptions = {
@@ -74,6 +81,29 @@ export function registerEventRoutes(app: Express, options: EventRouteOptions) {
 
       const event = await createEvent(parsed.data, options.eventRepository);
       response.status(201).json({ event });
+    },
+  );
+
+  app.put(
+    '/api/events/:id',
+    authenticate({ cookieName: options.cookieName, jwtSecret: options.jwtSecret }),
+    authorize('ADMIN'),
+    csrfProtection(options.csrfCookieName),
+    async (request, response) => {
+      const parsedId = eventIdSchema.safeParse(request.params.id);
+      if (!parsedId.success) {
+        sendValidationError(response, parsedId.error.issues);
+        return;
+      }
+
+      const parsed = eventUpdateSchema.safeParse(request.body);
+      if (!parsed.success) {
+        sendValidationError(response, parsed.error.issues);
+        return;
+      }
+
+      const event = await updateEvent(parsedId.data, parsed.data, options.eventRepository);
+      response.status(200).json({ event });
     },
   );
 }

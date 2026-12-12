@@ -63,6 +63,10 @@ Public event search is available through `GET /api/events/search` with optional 
 date-range, price-range, page, and limit filters. Search uses PostgreSQL filtering and keeps the same
 pagination metadata and deterministic ordering; explicit date bounds may include past events.
 
+Admin event details can be updated through `PUT /api/events/:id` with name, venue, category, future
+date/time, and ticket price fields. Event codes and seat inventory remain immutable there; seat changes
+belong to the dedicated add-seats endpoint.
+
 ## Quality commands
 
 ```powershell

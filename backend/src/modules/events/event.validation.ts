@@ -7,6 +7,10 @@ const eventCodeSchema = z
   .max(64)
   .transform((value) => value.toUpperCase());
 
+const eventNameSchema = z.string().trim().min(2).max(200);
+const eventVenueSchema = z.string().trim().min(2).max(200);
+const eventCategorySchema = z.enum(['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE']);
+
 const eventDateTimeSchema = z.coerce.date().refine((value) => value.getTime() > Date.now(), {
   message: 'Event date and time must be in the future.',
 });
@@ -26,15 +30,30 @@ const queryPriceSchema = z.preprocess(
 
 export const eventCreationSchema = z.object({
   eventCode: eventCodeSchema,
-  name: z.string().trim().min(2).max(200),
-  venue: z.string().trim().min(2).max(200),
-  category: z.enum(['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE']),
+  name: eventNameSchema,
+  venue: eventVenueSchema,
+  category: eventCategorySchema,
   eventDateTime: eventDateTimeSchema,
   ticketPrice: ticketPriceSchema,
   availableSeats: z.number().int().min(1),
 });
 
 export type EventCreationInput = z.infer<typeof eventCreationSchema>;
+
+export const eventUpdateSchema = z
+  .object({
+    name: eventNameSchema,
+    venue: eventVenueSchema,
+    category: eventCategorySchema,
+    eventDateTime: eventDateTimeSchema,
+    ticketPrice: ticketPriceSchema,
+  })
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, {
+    message: 'At least one editable event field is required.',
+  });
+
+export type EventUpdateInput = z.infer<typeof eventUpdateSchema>;
 
 export const eventListingQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),

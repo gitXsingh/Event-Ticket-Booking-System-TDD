@@ -1,5 +1,10 @@
-import type { EventRepository, EventRecord, SearchEventsInput } from './event.repository.js';
-import type { EventCreationInput, EventSearchQuery } from './event.validation.js';
+import type {
+  EventRepository,
+  EventRecord,
+  SearchEventsInput,
+  UpdateEventInput,
+} from './event.repository.js';
+import type { EventCreationInput, EventSearchQuery, EventUpdateInput } from './event.validation.js';
 
 export function serializeEvent(event: EventRecord) {
   return {
@@ -18,6 +23,22 @@ export function serializeEvent(event: EventRecord) {
 
 export async function createEvent(input: EventCreationInput, repository: EventRepository) {
   const event = await repository.create(input);
+  return serializeEvent(event);
+}
+
+export async function updateEvent(
+  id: string,
+  input: EventUpdateInput,
+  repository: EventRepository,
+) {
+  const repositoryInput: UpdateEventInput = {};
+  if (input.name !== undefined) repositoryInput.name = input.name;
+  if (input.venue !== undefined) repositoryInput.venue = input.venue;
+  if (input.category !== undefined) repositoryInput.category = input.category;
+  if (input.eventDateTime !== undefined) repositoryInput.eventDateTime = input.eventDateTime;
+  if (input.ticketPrice !== undefined) repositoryInput.ticketPrice = input.ticketPrice;
+
+  const event = await repository.update(id, repositoryInput);
   return serializeEvent(event);
 }
 

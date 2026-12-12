@@ -170,7 +170,9 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
   include past events, as clarified in [technical-decisions.md](file:///C:/Users/DELL/Desktop/Event-Ticket-Booking-System-TDD/docs/technical-decisions.md).
 
 ### `PUT /api/events/:id` (`ADMIN` only)
-- **Request:** Updatable fields (`eventCode`, `name`, `venue`, `category`, `eventDateTime`, `ticketPrice`, `availableSeats` — partial or full payload validated cleanly).
+- **Request:** Updatable fields (`name`, `venue`, `category`, `eventDateTime`, `ticketPrice` — partial or full payload validated cleanly).
+- **Immutable fields:** `eventCode` and `availableSeats` are not changed by this endpoint. Seat inventory
+  changes use the dedicated `POST /api/events/:id/add-seats` endpoint.
 - **Success (`200 OK`):** Returns `{ "event": { ... } }`.
 - **Errors:** `400`, `401`, `403`, `404 NOT_FOUND`, `409 CONFLICT` (duplicate `eventCode`).
 
