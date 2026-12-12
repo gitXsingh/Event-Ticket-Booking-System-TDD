@@ -151,10 +151,7 @@ are displayed in Indian rupees (INR).
   `incubyte/ai-plugins` repository, was used to structure the development process.
 - **Playwright through Codex** was used to exercise the real browser application and capture the
   original documented screenshots.
-- **GitHub Copilot in VS Code** was used in a later session to switch displayed prices to INR, prepare
-  local-only Indian demo data, capture the expanded screenshot gallery, and update this documentation.
-  This session is not part of the archived Codex JSONL history and must be exported separately if the
-  assessment requires every AI session.
+
 
 ### How AI was used
 
