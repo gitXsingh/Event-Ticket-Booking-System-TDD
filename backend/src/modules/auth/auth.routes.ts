@@ -1,10 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import type { Express, RequestHandler, Response } from 'express';
 import { ForbiddenError } from '../../errors/app-error.js';
+import { authenticate } from '../../middleware/authenticate.js';
 import { loginUser, registerUser } from './auth.service.js';
 import { loginSchema, registrationSchema } from './auth.validation.js';
 import { signToken } from './jwt.js';
 import { hashPassword, verifyPassword } from './password.js';
+import { getSessionCookieOptions } from './session-cookie.js';
 import type { UserRepository } from './user.repository.js';
 
 type AuthRouteOptions = {
@@ -50,12 +52,7 @@ function setSessionCookie(
 ) {
   const token = signToken({ id: user.id, email: user.email, role: user.role }, options.jwtSecret);
 
-  response.cookie(options.cookieName, token, {
-    httpOnly: true,
-    secure: options.secureCookies,
-    sameSite: 'lax',
-    path: '/',
-  });
+  response.cookie(options.cookieName, token, getSessionCookieOptions(options.secureCookies));
 }
 
 export function registerAuthRoutes(app: Express, options: AuthRouteOptions) {
@@ -97,4 +94,19 @@ export function registerAuthRoutes(app: Express, options: AuthRouteOptions) {
     setSessionCookie(response, user, options);
     response.status(200).json({ user });
   });
+
+  app.post(
+    '/api/auth/logout',
+    csrfProtection(options.csrfCookieName),
+    (request, response, next) => {
+      if (request.cookies?.[options.cookieName]) {
+        response.clearCookie(options.cookieName, getSessionCookieOptions(options.secureCookies));
+      }
+      next();
+    },
+    authenticate({ cookieName: options.cookieName, jwtSecret: options.jwtSecret }),
+    (_request, response) => {
+      response.status(200).json({ message: 'Logged out successfully.' });
+    },
+  );
 }

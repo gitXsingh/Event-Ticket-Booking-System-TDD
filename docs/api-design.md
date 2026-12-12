@@ -99,6 +99,14 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
   returned in JSON. The request must include the CSRF cookie value in `X-CSRF-Token`.
 - **Errors:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED` (`"Invalid email or password"`).
 
+### `POST /api/auth/logout`
+- **Authentication:** Requires a valid session cookie and the CSRF cookie value in `X-CSRF-Token`.
+- **Success (`200 OK`):** Returns `{ "message": "Logged out successfully." }` and clears the
+  `Secure`, `HttpOnly`, `SameSite=Lax`, path `/` session cookie.
+- **Invalid sessions:** The session cookie is cleared when present, while invalid or expired tokens
+  still receive the generic `401 UNAUTHORIZED` response.
+- **Errors:** `401 UNAUTHORIZED`, `403 CSRF_INVALID`.
+
 ### `POST /api/events` (`ADMIN` only)
 - **Request:**
   ```json
