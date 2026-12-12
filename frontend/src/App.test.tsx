@@ -8,14 +8,27 @@ describe('application foundation', () => {
     window.history.pushState({}, '', '/');
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            error: { code: 'UNAUTHORIZED', message: 'Authentication required.' },
-          }),
-          { status: 401, headers: { 'Content-Type': 'application/json' } },
-        ),
-      ),
+      vi.fn().mockImplementation((input: RequestInfo | URL) => {
+        if (String(input).endsWith('/auth/me')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                error: { code: 'UNAUTHORIZED', message: 'Authentication required.' },
+              }),
+              { status: 401, headers: { 'Content-Type': 'application/json' } },
+            ),
+          );
+        }
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              events: [],
+              pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        );
+      }),
     );
   });
 

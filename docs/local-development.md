@@ -61,6 +61,12 @@ state-changing requests. JWT values are never exposed to frontend code and are n
 The frontend auth context restores the session on application start, exposes the verified user role for navigation
 and route presentation, and leaves authorization enforcement to the backend middleware.
 
+The public `/events` page uses `GET /api/events` for upcoming events and supports the backend `page`/`limit`
+pagination contract. Its search form uses `GET /api/events/search` with the documented name, venue, category,
+date-range, and ticket-price filters; clearing the form returns to the upcoming listing. `/events/:id` loads
+public details from `GET /api/events/:id` and shows availability and started/upcoming status. These pages do not
+perform booking actions.
+
 The admin event-creation endpoint is available at `POST /api/events`. It requires an authenticated
 `ADMIN` session and CSRF token, accepts a future event date, a non-negative ticket price with at most
 two decimal places, and a positive whole-number seat count.
