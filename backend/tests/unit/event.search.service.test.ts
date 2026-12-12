@@ -24,6 +24,7 @@ describe('event search service', () => {
       search: vi.fn().mockResolvedValue({ events: [event], total: 1 }),
       findById: vi.fn(),
       update: vi.fn(),
+      delete: vi.fn(),
     };
     const input = {
       name: 'jazz',

@@ -54,6 +54,7 @@ export interface EventRepository {
   search(input: SearchEventsInput): Promise<{ events: EventRecord[]; total: number }>;
   findById(id: string): Promise<EventRecord | null>;
   update(id: string, input: UpdateEventInput): Promise<EventRecord>;
+  delete(id: string): Promise<void>;
 }
 
 export class PrismaEventRepository implements EventRepository {
@@ -118,6 +119,20 @@ export class PrismaEventRepository implements EventRepository {
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new ConflictError('Event code already exists.');
+      }
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw new NotFoundError('Event not found.');
+      }
+      throw error;
+    }
+  }
+
+  async delete(id: string) {
+    try {
+      await this.database.event.delete({ where: { id } });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+        throw new ConflictError('Event cannot be deleted because booking records exist.');
       }
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
         throw new NotFoundError('Event not found.');

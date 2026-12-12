@@ -6,6 +6,7 @@ import { authorize } from '../../middleware/authorize.js';
 import { csrfProtection } from '../../middleware/csrf-protection.js';
 import {
   createEvent,
+  deleteEvent,
   getEventById,
   listUpcomingEvents,
   searchEvents,
@@ -104,6 +105,23 @@ export function registerEventRoutes(app: Express, options: EventRouteOptions) {
 
       const event = await updateEvent(parsedId.data, parsed.data, options.eventRepository);
       response.status(200).json({ event });
+    },
+  );
+
+  app.delete(
+    '/api/events/:id',
+    authenticate({ cookieName: options.cookieName, jwtSecret: options.jwtSecret }),
+    authorize('ADMIN'),
+    csrfProtection(options.csrfCookieName),
+    async (request, response) => {
+      const parsedId = eventIdSchema.safeParse(request.params.id);
+      if (!parsedId.success) {
+        sendValidationError(response, parsedId.error.issues);
+        return;
+      }
+
+      const result = await deleteEvent(parsedId.data, options.eventRepository);
+      response.status(200).json(result);
     },
   );
 }

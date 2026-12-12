@@ -177,8 +177,11 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
 - **Errors:** `400`, `401`, `403`, `404 NOT_FOUND`, `409 CONFLICT` (duplicate `eventCode`).
 
 ### `DELETE /api/events/:id` (`ADMIN` only)
-- **Success (`200 OK`):** Returns `{ "message": "Event deleted successfully", "id": "uuid" }`.
-- **Errors:** `400` (invalid UUID), `401`, `403`, `404 NOT_FOUND`, `409 CONFLICT` (cannot delete event with existing booking records).
+- **Authentication:** Requires an authenticated `ADMIN` session and the CSRF cookie value in `X-CSRF-Token`.
+- **Success (`200 OK`):** Returns `{ "message": "Event deleted successfully.", "id": "uuid" }`.
+- **Deletion policy:** PostgreSQL referential integrity rejects deletion when any booking record exists,
+  including cancelled bookings, preserving booking history without a check-then-delete race.
+- **Errors:** `400` (invalid UUID), `401`, `403`, `404 NOT_FOUND`, `409 CONFLICT` (booking records exist).
 
 ### `POST /api/events/:id/add-seats` (`ADMIN` only)
 - **Request:**

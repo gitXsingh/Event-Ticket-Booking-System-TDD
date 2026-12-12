@@ -67,6 +67,10 @@ Admin event details can be updated through `PUT /api/events/:id` with name, venu
 date/time, and ticket price fields. Event codes and seat inventory remain immutable there; seat changes
 belong to the dedicated add-seats endpoint.
 
+Admin events without booking records can be deleted through `DELETE /api/events/:id`. PostgreSQL
+foreign-key protection rejects deletion with `409 CONFLICT` when confirmed or cancelled booking history
+exists; the endpoint requires the normal ADMIN session and CSRF token.
+
 ## Quality commands
 
 ```powershell
