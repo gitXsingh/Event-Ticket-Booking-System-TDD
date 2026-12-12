@@ -46,9 +46,9 @@ requests will use a synchronizer-token CSRF check: the server issues a readable 
 frontend echoes that value in an `X-CSRF-Token` header. Production deployments must use HTTPS and
 set the cookie `Secure` flag.
 
-JWT authentication middleware is now available for protected routes; role authorization and logout are
-intentionally deferred to later feature slices. CSRF token issuance and enforcement are active for the
-registration and login endpoints.
+JWT authentication and role-authorization middleware are now available for protected routes; protected
+route wiring and logout are intentionally deferred to later feature slices. CSRF token issuance and
+enforcement are active for the registration and login endpoints.
 
 ## Quality commands
 
