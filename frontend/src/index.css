@@ -653,6 +653,39 @@ h2 {
   color: var(--ink-muted);
   font-size: 0.8rem;
 }
+.booking-control {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 2px dashed var(--line);
+}
+.booking-control > .button,
+.booking-control > a {
+  width: 100%;
+  text-align: center;
+}
+.booking-form {
+  display: grid;
+  gap: 12px;
+}
+.booking-actions {
+  display: flex;
+  gap: 8px;
+}
+.booking-actions .button {
+  flex: 1;
+}
+.booking-confirmation {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--green);
+  color: var(--green);
+  font-weight: 700;
+  background: var(--surface);
+}
+.detail-ticket .booking-control {
+  max-width: 420px;
+  margin-top: 28px;
+}
 .back-link {
   display: inline-block;
   margin-bottom: 22px;

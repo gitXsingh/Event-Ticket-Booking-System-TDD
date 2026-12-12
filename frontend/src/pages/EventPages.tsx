@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
+import { bookEvent } from '../api/booking-api';
 import {
   getEvent,
   listEvents,
@@ -15,6 +16,7 @@ import { EmptyState, ErrorMessage, LoadingState } from '../components/UiStates';
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
 import { Pagination as PaginationControls } from '../components/Pagination';
+import { useAuth } from '../auth/useAuth';
 
 const categories: EventCategory[] = ['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE'];
 const defaultPagination: Pagination = { page: 1, limit: 20, total: 0, totalPages: 0 };
@@ -35,7 +37,13 @@ function eventError(reason: unknown) {
   return reason instanceof Error ? reason.message : 'Unable to load events.';
 }
 
-function EventCard({ event }: { event: EventRecord }) {
+function EventCard({
+  event,
+  onAvailabilityChange,
+}: {
+  event: EventRecord;
+  onAvailabilityChange: (event: EventRecord) => void;
+}) {
   return (
     <article className="event-card card">
       <div className="event-card-topline">
@@ -54,7 +62,126 @@ function EventCard({ event }: { event: EventRecord }) {
           Details
         </Link>
       </div>
+      <BookingControl event={event} onAvailabilityChange={onAvailabilityChange} />
     </article>
+  );
+}
+
+export function BookingControl({
+  event,
+  onAvailabilityChange,
+}: {
+  event: EventRecord;
+  onAvailabilityChange: (event: EventRecord) => void;
+}) {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [tickets, setTickets] = useState('1');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<string | null>(null);
+  const started = new Date(event.eventDateTime).getTime() <= Date.now();
+
+  if (event.availableSeats === 0)
+    return (
+      <div className="booking-control">
+        <Button type="button" disabled>
+          Sold out
+        </Button>
+      </div>
+    );
+  if (started)
+    return (
+      <div className="booking-control">
+        <Button type="button" disabled>
+          Event started
+        </Button>
+      </div>
+    );
+  if (!user)
+    return (
+      <div className="booking-control">
+        <Link className="button button-primary" to="/login">
+          Sign in to book
+        </Link>
+      </div>
+    );
+
+  async function submit(bookingEvent: FormEvent) {
+    bookingEvent.preventDefault();
+    setError(null);
+    const quantity = Number(tickets);
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      setError('Enter a whole number of at least 1.');
+      return;
+    }
+    if (quantity > event.availableSeats) {
+      setError(`Only ${event.availableSeats} seats are available.`);
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const result = await bookEvent(event.id, quantity);
+      try {
+        const refreshed = await getEvent(event.id);
+        onAvailabilityChange(refreshed.event);
+        setConfirmation(`Booking confirmed. ${refreshed.event.availableSeats} seats left.`);
+      } catch {
+        onAvailabilityChange({ ...event, availableSeats: result.remainingSeats });
+        setConfirmation(`Booking confirmed. ${result.remainingSeats} seats left.`);
+      }
+      setOpen(false);
+    } catch (reason) {
+      setError(eventError(reason));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="booking-control">
+      {confirmation && (
+        <div className="booking-confirmation" role="status">
+          {confirmation}
+        </div>
+      )}
+      {!open ? (
+        <Button type="button" onClick={() => setOpen(true)}>
+          Book tickets
+        </Button>
+      ) : (
+        <form className="booking-form" onSubmit={submit} noValidate>
+          {error && (
+            <div className="alert alert-error" role="alert">
+              {error}
+            </div>
+          )}
+          <Field
+            id={`tickets-${event.id}`}
+            label="Number of tickets"
+            type="number"
+            min="1"
+            max={event.availableSeats}
+            step="1"
+            value={tickets}
+            onChange={(inputEvent) => setTickets(inputEvent.target.value)}
+          />
+          <div className="booking-actions">
+            <Button type="submit" disabled={submitting}>
+              {submitting ? 'Booking…' : 'Confirm booking'}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={submitting}
+              onClick={() => setOpen(false)}
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }
 
@@ -133,6 +260,12 @@ export function EventsPage() {
     setForm(emptySearch);
     setPage(1);
     setFilters(null);
+  }
+
+  function updateEvent(updatedEvent: EventRecord) {
+    setEvents((current) =>
+      current.map((event) => (event.id === updatedEvent.id ? updatedEvent : event)),
+    );
   }
 
   return (
@@ -225,7 +358,7 @@ export function EventsPage() {
         <>
           <div className="event-grid">
             {events.map((event) => (
-              <EventCard key={event.id} event={event} />
+              <EventCard key={event.id} event={event} onAvailabilityChange={updateEvent} />
             ))}
           </div>
           <PaginationControls
@@ -325,6 +458,7 @@ export function EventDetailPage({ eventId }: { eventId?: string }) {
             <strong>{started ? 'Started' : 'Upcoming'}</strong>
           </div>
         </div>
+        <BookingControl event={event} onAvailabilityChange={setEvent} />
       </div>
     </section>
   );

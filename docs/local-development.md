@@ -67,6 +67,12 @@ date-range, and ticket-price filters; clearing the form returns to the upcoming 
 public details from `GET /api/events/:id` and shows availability and started/upcoming status. These pages do not
 perform booking actions.
 
+Eligible authenticated users can book from event cards or event details by selecting a positive whole-number
+quantity. The frontend sends `{ "tickets": N }` to `POST /api/events/:id/book`, displays the confirmation or
+backend conflict/error message, prevents duplicate submissions while the request is pending, and reloads the
+event afterward so availability stays current. Sold-out and started events are disabled; payment processing is
+outside this slice.
+
 The admin event-creation endpoint is available at `POST /api/events`. It requires an authenticated
 `ADMIN` session and CSRF token, accepts a future event date, a non-negative ticket price with at most
 two decimal places, and a positive whole-number seat count.

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EventDetailPage, EventsPage } from './EventPages';
+import { AuthContext, type AuthContextValue } from '../auth/auth-context';
 
 const event = {
   id: 'event-1',
@@ -20,8 +21,21 @@ function response(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status });
 }
 
+const publicAuth: AuthContextValue = {
+  user: null,
+  loading: false,
+  error: null,
+  login: vi.fn(),
+  register: vi.fn(),
+  logout: vi.fn(),
+};
+
 function renderPage(page: React.ReactNode) {
-  return render(<MemoryRouter>{page}</MemoryRouter>);
+  return render(
+    <MemoryRouter>
+      <AuthContext.Provider value={publicAuth}>{page}</AuthContext.Provider>
+    </MemoryRouter>,
+  );
 }
 
 describe('event discovery pages', () => {
