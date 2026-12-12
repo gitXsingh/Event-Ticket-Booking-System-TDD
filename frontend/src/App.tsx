@@ -1,10 +1,26 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AppShell } from './layouts/AppShell';
+import { HomePage } from './pages/HomePage';
+import { NotFoundPage, PlaceholderPage } from './pages/PlaceholderPage';
+import { ThemeProvider } from './theme/ThemeProvider';
+
 export function App() {
   return (
-    <main className="min-h-screen bg-slate-950 p-8 text-slate-100">
-      <h1 className="text-3xl font-semibold">Event Ticket Booking System</h1>
-      <p className="mt-3 text-slate-300">
-        Application foundation ready for the first feature slice.
-      </p>
-    </main>
+    <ThemeProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route index element={<HomePage />} />
+            <Route path="events" element={<PlaceholderPage section="events" />} />
+            <Route path="events/:id" element={<PlaceholderPage section="events" />} />
+            <Route path="login" element={<PlaceholderPage section="login" />} />
+            <Route path="register" element={<PlaceholderPage section="register" />} />
+            <Route path="my-tickets" element={<PlaceholderPage section="tickets" />} />
+            <Route path="admin" element={<PlaceholderPage section="admin" />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
