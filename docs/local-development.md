@@ -73,6 +73,11 @@ backend conflict/error message, prevents duplicate submissions while the request
 event afterward so availability stays current. Sold-out and started events are disabled; payment processing is
 outside this slice.
 
+Authenticated users can review booking history at `/my-tickets`, backed by `GET /api/bookings/me` with the
+standard pagination parameters. Confirmed bookings can be cancelled before their event starts after an explicit
+confirmation; the frontend calls `POST /api/bookings/:id/cancel`, keeps cancelled history visible, and refreshes
+the related event availability. Ownership and cancellation eligibility remain backend-enforced.
+
 The admin event-creation endpoint is available at `POST /api/events`. It requires an authenticated
 `ADMIN` session and CSRF token, accepts a future event date, a non-negative ticket price with at most
 two decimal places, and a positive whole-number seat count.

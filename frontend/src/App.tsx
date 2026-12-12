@@ -7,6 +7,7 @@ import { ThemeProvider } from './theme/ThemeProvider';
 import { AuthProvider } from './auth/AuthContext';
 import { RequireAdmin, RequireAuth } from './auth/RouteGuards';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
+import { MyBookingsPage } from './pages/MyBookingsPage';
 
 export function App() {
   return (
@@ -21,7 +22,7 @@ export function App() {
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
               <Route element={<RequireAuth />}>
-                <Route path="my-tickets" element={<PlaceholderPage section="tickets" />} />
+                <Route path="my-tickets" element={<MyBookingsPage />} />
                 <Route element={<RequireAdmin />}>
                   <Route path="admin" element={<PlaceholderPage section="admin" />} />
                 </Route>
