@@ -1,17 +1,15 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { Button } from '../components/Button';
+import { useAuth } from '../auth/useAuth';
 import { useTheme } from '../theme/useTheme';
 
-const links = [
-  { to: '/events', label: 'Find events' },
-  { to: '/my-tickets', label: 'My tickets' },
-  { to: '/admin', label: 'Admin' },
-];
+const publicLinks = [{ to: '/events', label: 'Find events' }];
 
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { user, logout } = useAuth();
   return (
     <div className="app-frame">
       <header className="site-header">
@@ -42,7 +40,7 @@ export function AppShell() {
             className={`primary-nav ${menuOpen ? 'is-open' : ''}`}
             aria-label="Primary navigation"
           >
-            {links.map((link) => (
+            {publicLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
@@ -52,9 +50,50 @@ export function AppShell() {
                 {link.label}
               </NavLink>
             ))}
-            <NavLink to="/login" className="nav-link nav-login" onClick={() => setMenuOpen(false)}>
-              Sign in
-            </NavLink>
+            {user && (
+              <NavLink
+                to="/my-tickets"
+                className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+                onClick={() => setMenuOpen(false)}
+              >
+                My tickets
+              </NavLink>
+            )}
+            {user?.role === 'ADMIN' && (
+              <NavLink
+                to="/admin"
+                className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+                onClick={() => setMenuOpen(false)}
+              >
+                Admin
+              </NavLink>
+            )}
+            {!user ? (
+              <>
+                <NavLink
+                  to="/login"
+                  className="nav-link nav-login"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Sign in
+                </NavLink>
+                <NavLink to="/register" className="nav-link" onClick={() => setMenuOpen(false)}>
+                  Register
+                </NavLink>
+              </>
+            ) : (
+              <Button
+                variant="ghost"
+                className="nav-link nav-login"
+                type="button"
+                onClick={() => {
+                  void logout();
+                  setMenuOpen(false);
+                }}
+              >
+                Sign out
+              </Button>
+            )}
             <Button
               variant="ghost"
               className="theme-toggle"

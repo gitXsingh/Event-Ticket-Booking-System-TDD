@@ -3,23 +3,32 @@ import { AppShell } from './layouts/AppShell';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage, PlaceholderPage } from './pages/PlaceholderPage';
 import { ThemeProvider } from './theme/ThemeProvider';
+import { AuthProvider } from './auth/AuthContext';
+import { RequireAdmin, RequireAuth } from './auth/RouteGuards';
+import { LoginPage, RegisterPage } from './pages/AuthPages';
 
 export function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
-        <Routes>
-          <Route element={<AppShell />}>
-            <Route index element={<HomePage />} />
-            <Route path="events" element={<PlaceholderPage section="events" />} />
-            <Route path="events/:id" element={<PlaceholderPage section="events" />} />
-            <Route path="login" element={<PlaceholderPage section="login" />} />
-            <Route path="register" element={<PlaceholderPage section="register" />} />
-            <Route path="my-tickets" element={<PlaceholderPage section="tickets" />} />
-            <Route path="admin" element={<PlaceholderPage section="admin" />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route index element={<HomePage />} />
+              <Route path="events" element={<PlaceholderPage section="events" />} />
+              <Route path="events/:id" element={<PlaceholderPage section="events" />} />
+              <Route path="login" element={<LoginPage />} />
+              <Route path="register" element={<RegisterPage />} />
+              <Route element={<RequireAuth />}>
+                <Route path="my-tickets" element={<PlaceholderPage section="tickets" />} />
+                <Route element={<RequireAdmin />}>
+                  <Route path="admin" element={<PlaceholderPage section="admin" />} />
+                </Route>
+              </Route>
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </ThemeProvider>
   );

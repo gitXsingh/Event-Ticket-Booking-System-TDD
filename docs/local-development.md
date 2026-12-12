@@ -54,6 +54,13 @@ active for registration, login, and logout.
 Frontend session restoration uses `GET /api/auth/me`. It validates the existing session cookie and returns
 only the verified `id`, `email`, and `role`; it does not query PostgreSQL or require CSRF because it is read-only.
 
+The frontend API client reads `VITE_API_BASE_URL` (defaulting to `/api`) and sends
+`credentials: include` on every request. It obtains a CSRF token from `GET /api/csrf`, verifies the readable
+`event_ticket_csrf` cookie, and sends the value as `X-CSRF-Token` on registration, login, logout, and other
+state-changing requests. JWT values are never exposed to frontend code and are never stored in browser storage.
+The frontend auth context restores the session on application start, exposes the verified user role for navigation
+and route presentation, and leaves authorization enforcement to the backend middleware.
+
 The admin event-creation endpoint is available at `POST /api/events`. It requires an authenticated
 `ADMIN` session and CSRF token, accepts a future event date, a non-negative ticket price with at most
 two decimal places, and a positive whole-number seat count.
