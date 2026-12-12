@@ -7,16 +7,15 @@ export function HomePage() {
         <div className="hero-copy">
           <p className="eyebrow">
             <span className="eyebrow-dot" aria-hidden="true" />
-            Your seat is waiting
+            Your next event starts here
           </p>
           <h1>
-            Make a night
+            Find your next event.
             <br />
-            <span>of it.</span>
           </h1>
           <p className="hero-lede">
-            Discover events worth leaving the house for. Find your next show, book your seats, and
-            keep every ticket in one place.
+            Discover events worth going out for. Find what’s next, book your tickets, and manage
+            your bookings in one place.
           </p>
           <div className="hero-actions">
             <Link className="button button-primary" to="/events">
@@ -32,9 +31,9 @@ export function HomePage() {
           <div className="hero-ticket">
             <span className="ticket-label">ADMIT ONE</span>
             <strong>
-              LIVE
+              YOUR NEXT
               <br />
-              TONIGHT
+              EVENT
             </strong>
             <span className="ticket-barcode">▌▌▌▌ ▌▌ ▌▌▌</span>
           </div>
@@ -45,24 +44,24 @@ export function HomePage() {
       <section className="home-strip shell" aria-label="Platform features">
         <div>
           <span className="strip-number">01</span>
-          <strong>Find your scene</strong>
+          <strong>Discover events</strong>
           <span>Browse what’s happening</span>
         </div>
         <div>
           <span className="strip-number">02</span>
-          <strong>Book in a snap</strong>
-          <span>Simple, secure checkout</span>
+          <strong>Book your tickets</strong>
+          <span>Quick and easy booking</span>
         </div>
         <div>
           <span className="strip-number">03</span>
-          <strong>Keep your tickets</strong>
-          <span>Plans, sorted</span>
+          <strong>Manage your bookings</strong>
+          <span>Your bookings, all in one place</span>
         </div>
       </section>
       <section className="home-note shell">
         <div className="pattern-block" aria-hidden="true" />
         <div>
-          <p className="eyebrow">The front row starts here</p>
+          <p className="eyebrow">Your next event starts here</p>
           <h2>
             Less scrolling.
             <br />
@@ -70,8 +69,8 @@ export function HomePage() {
           </h2>
         </div>
         <p>
-          Ticket Booth keeps the experience focused: discover great events, reserve your seats, and
-          get on with the part that matters.
+          Ticket Booth keeps the experience focused: discover events, book your tickets, and manage
+          your bookings with ease.
         </p>
       </section>
     </div>

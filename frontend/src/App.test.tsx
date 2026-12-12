@@ -40,7 +40,7 @@ describe('application foundation', () => {
   it('renders the landing page and shared navigation', () => {
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: /make a night of it/i })).toBeVisible();
+    expect(screen.getByRole('heading', { name: /find your next event/i })).toBeVisible();
     expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Find events' })).toBeVisible();
   });
