@@ -33,6 +33,7 @@ describe('booking history service', () => {
     const repository: BookingRepository = {
       createConfirmedBooking: vi.fn(),
       listByUser: vi.fn().mockResolvedValue({ bookings: [booking], total: 3 }),
+      cancelConfirmedBooking: vi.fn(),
     };
 
     await expect(
@@ -51,6 +52,7 @@ describe('booking history service', () => {
           totalPrice: 51,
           status: 'CANCELLED',
           bookedAt: booking.bookedAt.toISOString(),
+          cancelledAt: null,
           event: {
             id: booking.event.id,
             eventCode: 'HISTORY-01',

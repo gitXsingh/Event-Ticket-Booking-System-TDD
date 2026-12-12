@@ -3,9 +3,13 @@ import { sendValidationError } from '../../http/validation.js';
 import { authenticate } from '../../middleware/authenticate.js';
 import { authorize } from '../../middleware/authorize.js';
 import { csrfProtection } from '../../middleware/csrf-protection.js';
-import { createBooking, listBookingHistory } from './booking.service.js';
+import { cancelBooking, createBooking, listBookingHistory } from './booking.service.js';
 import type { BookingRepository } from './booking.repository.js';
-import { bookingCreationSchema, bookingHistoryQuerySchema } from './booking.validation.js';
+import {
+  bookingCreationSchema,
+  bookingHistoryQuerySchema,
+  bookingIdSchema,
+} from './booking.validation.js';
 import { eventIdSchema } from '../events/event.validation.js';
 
 type BookingRouteOptions = {
@@ -31,6 +35,26 @@ export function registerBookingRoutes(app: Express, options: BookingRouteOptions
         ...parsed.data,
         userId: request.user!.id,
       });
+      response.status(200).json(result);
+    },
+  );
+
+  app.post(
+    '/api/bookings/:id/cancel',
+    authenticate({ cookieName: options.cookieName, jwtSecret: options.jwtSecret }),
+    authorize('USER', 'ADMIN'),
+    csrfProtection(options.csrfCookieName),
+    async (request, response) => {
+      const parsedId = bookingIdSchema.safeParse(request.params.id);
+      if (!parsedId.success) {
+        sendValidationError(response, parsedId.error.issues);
+        return;
+      }
+
+      const result = await cancelBooking(
+        { bookingId: parsedId.data, userId: request.user!.id },
+        options.bookingRepository,
+      );
       response.status(200).json(result);
     },
   );

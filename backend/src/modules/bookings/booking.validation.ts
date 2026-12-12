@@ -12,3 +12,5 @@ export const bookingHistoryQuerySchema = z.object({
 });
 
 export type BookingHistoryQuery = z.infer<typeof bookingHistoryQuerySchema>;
+
+export const bookingIdSchema = z.string().uuid();

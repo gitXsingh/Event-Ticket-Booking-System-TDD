@@ -1,4 +1,9 @@
-import type { BookingRecord, BookingRepository, CreateBookingInput } from './booking.repository.js';
+import type {
+  BookingRecord,
+  BookingRepository,
+  CancelBookingInput,
+  CreateBookingInput,
+} from './booking.repository.js';
 import type { BookingHistoryQuery } from './booking.validation.js';
 import { serializeEvent } from '../events/event.service.js';
 
@@ -11,6 +16,20 @@ export function serializeBooking(booking: BookingRecord) {
     totalPrice: Number(booking.totalPrice.toString()),
     status: booking.status,
     bookedAt: booking.bookedAt.toISOString(),
+  };
+}
+
+export function serializeCancelledBooking(booking: BookingRecord) {
+  return {
+    ...serializeBooking(booking),
+    cancelledAt: booking.cancelledAt?.toISOString() ?? null,
+  };
+}
+
+export function serializeBookingHistory(booking: BookingRecord) {
+  return {
+    ...serializeBooking(booking),
+    cancelledAt: booking.cancelledAt?.toISOString() ?? null,
   };
 }
 
@@ -31,7 +50,7 @@ export async function listBookingHistory(
 
   return {
     bookings: result.bookings.map((booking) => ({
-      ...serializeBooking(booking),
+      ...serializeBookingHistory(booking),
       event: serializeEvent(booking.event),
     })),
     pagination: {
@@ -40,5 +59,13 @@ export async function listBookingHistory(
       total: result.total,
       totalPages: Math.ceil(result.total / input.limit),
     },
+  };
+}
+
+export async function cancelBooking(input: CancelBookingInput, repository: BookingRepository) {
+  const result = await repository.cancelConfirmedBooking(input);
+  return {
+    booking: serializeCancelledBooking(result.booking),
+    restoredSeats: result.restoredSeats,
   };
 }

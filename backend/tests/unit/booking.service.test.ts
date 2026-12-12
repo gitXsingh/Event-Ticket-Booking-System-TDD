@@ -21,6 +21,7 @@ describe('booking service', () => {
     const repository: BookingRepository = {
       createConfirmedBooking: vi.fn().mockResolvedValue({ booking, remainingSeats: 3 }),
       listByUser: vi.fn(),
+      cancelConfirmedBooking: vi.fn(),
     };
 
     await expect(

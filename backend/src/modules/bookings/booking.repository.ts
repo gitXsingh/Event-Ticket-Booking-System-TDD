@@ -10,6 +10,7 @@ export type BookingRecord = {
   totalPrice: Prisma.Decimal;
   status: BookingStatus;
   bookedAt: Date;
+  cancelledAt?: Date | null;
 };
 
 export type CreateBookingInput = {
@@ -33,11 +34,22 @@ export type BookingHistoryRecord = BookingRecord & {
   event: EventRecord;
 };
 
+export type CancelBookingInput = {
+  bookingId: string;
+  userId: string;
+};
+
+export type BookingCancellationResult = {
+  booking: BookingRecord;
+  restoredSeats: number;
+};
+
 export interface BookingRepository {
   createConfirmedBooking(input: CreateBookingInput): Promise<BookingCreationResult>;
   listByUser(
     input: ListBookingsInput,
   ): Promise<{ bookings: BookingHistoryRecord[]; total: number }>;
+  cancelConfirmedBooking(input: CancelBookingInput): Promise<BookingCancellationResult>;
 }
 
 export class PrismaBookingRepository implements BookingRepository {
@@ -90,5 +102,42 @@ export class PrismaBookingRepository implements BookingRepository {
       }),
     ]);
     return { total, bookings };
+  }
+
+  async cancelConfirmedBooking({ bookingId, userId }: CancelBookingInput) {
+    return this.database.$transaction(async (transaction) => {
+      const now = new Date();
+      const updated = await transaction.booking.updateMany({
+        where: {
+          id: bookingId,
+          userId,
+          status: 'CONFIRMED',
+          event: { eventDateTime: { gt: now } },
+        },
+        data: { status: 'CANCELLED', cancelledAt: now },
+      });
+
+      if (updated.count === 0) {
+        const booking = await transaction.booking.findFirst({
+          where: { id: bookingId, userId },
+          include: { event: true },
+        });
+        if (!booking) throw new NotFoundError('Booking not found.');
+        if (booking.status === 'CANCELLED') {
+          throw new ConflictError('Booking is already cancelled.');
+        }
+        if (booking.event.eventDateTime <= now) {
+          throw new ConflictError('Booking cannot be cancelled after the event has started.');
+        }
+        throw new ConflictError('Booking cannot be cancelled.');
+      }
+
+      const booking = await transaction.booking.findUniqueOrThrow({ where: { id: bookingId } });
+      const event = await transaction.event.update({
+        where: { id: booking.eventId },
+        data: { availableSeats: { increment: booking.tickets } },
+      });
+      return { booking, restoredSeats: event.availableSeats };
+    });
   }
 }

@@ -84,6 +84,10 @@ Booking history is available at `GET /api/bookings/me` for both USER and ADMIN s
 standard `page` and `limit` query parameters, includes confirmed and cancelled bookings with their related
 public event details, and always scopes results to the verified session identity.
 
+Booking owners can cancel before an event starts through `POST /api/bookings/:id/cancel` with the normal
+CSRF token. Cancellation restores the exact ticket quantity transactionally; concurrent requests cannot
+restore the same booking twice.
+
 ## Quality commands
 
 ```powershell

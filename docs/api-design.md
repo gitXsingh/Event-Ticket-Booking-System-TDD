@@ -266,6 +266,8 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
 - **Errors:** `400 VALIDATION_ERROR` for invalid pagination and `401 UNAUTHORIZED`.
 
 ### `POST /api/bookings/:id/cancel` (Authenticated Owner)
+- **Authentication and CSRF:** Requires an authenticated `USER` or `ADMIN` owner session and the CSRF cookie
+  value in `X-CSRF-Token`. The booking owner is taken only from the verified JWT.
 - **Request:** Empty body `{}` (no payload required).
 - **Success (`200 OK`):**
   ```json
@@ -280,7 +282,10 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
     "restoredSeats": 2
   }
   ```
-- **Errors:** `400` (invalid UUID), `401`, `403 FORBIDDEN` (not booking owner), `404 NOT_FOUND`, `409 CONFLICT` (already cancelled or event already started).
+- **Concurrency:** The `CONFIRMED` to `CANCELLED` state transition and exact seat restoration run in one
+  PostgreSQL transaction. A conditional state update ensures concurrent cancellation requests restore seats once.
+- **Errors:** `400` (invalid UUID), `401`, `403` (CSRF failure), `404 NOT_FOUND` (missing or non-owned booking),
+  `409 CONFLICT` (already cancelled or event already started).
 
 ---
 [ ] Reviewed
