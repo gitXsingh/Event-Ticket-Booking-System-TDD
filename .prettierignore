@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+specs/
+docs/*.md
+!docs/local-development.md
+backend/prisma/migrations/
+

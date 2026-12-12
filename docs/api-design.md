@@ -1,0 +1,241 @@
+# API Design
+
+## 1. General Conventions
+
+- **Base URL:** `/api`
+- **Content-Type:** `application/json`
+- **Authentication:** JWT session cookie (`Secure`, `HttpOnly`, `SameSite=Lax`); state-changing requests also send `X-CSRF-Token`.
+- **Timestamps:** ISO-8601 UTC strings (e.g., `"2026-12-20T18:30:00.000Z"`).
+- **Monetary Values:** Numeric values rounded/validated to 2 decimal places (returned consistently as numbers or fixed-decimal strings—standardized as `number` rounded to 2 decimal places in JSON responses while stored as `DECIMAL(10,2)` in PostgreSQL; see [technical-decisions.md](file:///C:/Users/DELL/Desktop/Event-Ticket-Booking-System-TDD/docs/technical-decisions.md)).
+- **UUID Params:** All `:id` route parameters validated as UUID v4 (`400 Bad Request` if malformed).
+
+### Consistent Error Response Shape
+All error responses (`4xx` / `5xx`) use one standardized envelope:
+```json
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "Event code EVT-101 already exists.",
+    "details": []
+  }
+}
+```
+- `400 Bad Request` (`VALIDATION_ERROR`): Zod validation failures (`details` lists `{ field, message }`).
+- `401 Unauthorized` (`UNAUTHORIZED`): Missing/invalid/expired JWT or invalid login credentials.
+- `403 Forbidden` (`FORBIDDEN`): Authenticated user lacks required role (`ADMIN`) or resource ownership.
+- `404 Not Found` (`NOT_FOUND`): Target event, booking, or route does not exist.
+- `409 Conflict` (`CONFLICT`): Duplicate email/event code, insufficient seats, past-event action, double cancellation, or event deletion blocked by existing bookings.
+- `500 Internal Server Error` (`INTERNAL_ERROR`): Unexpected unhandled error (generic message in production).
+
+---
+
+## 2. Endpoint Inventory
+
+| Method | Path | Auth | Role | Purpose | Success Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Public | Any | DB health check | `200` |
+| `POST` | `/api/auth/register` | Public | Any | Register new `USER` account | `201` |
+| `POST` | `/api/auth/login` | Public | Any | Authenticate and issue JWT | `200` |
+| `POST` | `/api/events` | Required | `ADMIN` | Create event | `201` |
+| `GET` | `/api/events` | Public | Any | List upcoming events | `200` |
+| `GET` | `/api/events/search` | Public | Any | Search & filter events | `200` |
+| `GET` | `/api/events/:id` | Public | Any | Fetch individual event details for direct `/events/:id/book` reloads | `200` |
+| `PUT` | `/api/events/:id` | Required | `ADMIN` | Update event | `200` |
+| `DELETE` | `/api/events/:id` | Required | `ADMIN` | Delete event | `200` |
+| `POST` | `/api/events/:id/add-seats` | Required | `ADMIN` | Add seats to event | `200` |
+| `POST` | `/api/events/:id/book` | Required | `USER` / `ADMIN` | Book tickets atomically | `201` |
+| `GET` | `/api/bookings/me` | Required | `USER` / `ADMIN` | View own booking history | `200` |
+| `POST` | `/api/bookings/:id/cancel` | Required | Owner | Cancel own eligible booking | `200` |
+
+---
+
+## 3. Endpoint Contracts
+
+### `POST /api/auth/register`
+- **Request:**
+  ```json
+  {
+    "name": "Anmol Singh",
+    "email": "anmol@example.com",
+    "password": "StrongPassword123!"
+  }
+  ```
+  - Validation: `name` (2–120 chars), `email` (valid email, trimmed & lowercased), `password` (min 8 chars). Client-supplied `role` is rejected/stripped.
+- **Success (`201 Created`):**
+  ```json
+  {
+    "user": {
+      "id": "uuid",
+      "name": "Anmol Singh",
+      "email": "anmol@example.com",
+      "role": "USER",
+      "createdAt": "2026-12-11T15:00:00.000Z"
+    }
+  }
+  ```
+  The response sets the `Secure`, `HttpOnly`, `SameSite=Lax` session cookie and a readable CSRF cookie; the JWT is not returned in JSON.
+- **Errors:** `400 VALIDATION_ERROR`, `409 CONFLICT` (email already registered).
+
+### `POST /api/auth/login`
+- **Request:**
+  ```json
+  {
+    "email": "anmol@example.com",
+    "password": "StrongPassword123!"
+  }
+  ```
+- **Success (`200 OK`):**
+  ```json
+  {
+    "user": {
+      "id": "uuid",
+      "name": "Anmol Singh",
+      "email": "anmol@example.com",
+      "role": "USER"
+    }
+  }
+  ```
+  The response sets a new `Secure`, `HttpOnly`, `SameSite=Lax` session cookie. The JWT is never
+  returned in JSON. The request must include the CSRF cookie value in `X-CSRF-Token`.
+- **Errors:** `400 VALIDATION_ERROR`, `401 UNAUTHORIZED` (`"Invalid email or password"`).
+
+### `POST /api/events` (`ADMIN` only)
+- **Request:**
+  ```json
+  {
+    "eventCode": "CON-2026-01",
+    "name": "Summer Jazz Night",
+    "venue": "Grand Symphony Hall",
+    "category": "CONCERT",
+    "eventDateTime": "2026-12-25T19:00:00.000Z",
+    "ticketPrice": 75.50,
+    "availableSeats": 100
+  }
+  ```
+  - Validation: `eventCode` (non-empty 2–64 chars, trimmed uppercase), `category` in `["CONCERT", "CONFERENCE", "SPORTS", "THEATRE"]`, `eventDateTime` valid future ISO date, `ticketPrice >= 0`, `availableSeats` integer `>= 0`.
+- **Success (`201 Created`):** Returns `{ "event": { ... } }`.
+- **Errors:** `400 VALIDATION_ERROR`, `401`, `403`, `409 CONFLICT` (duplicate `eventCode`).
+
+### `GET /api/events`
+- **Query Params:** Optional `?includePast=false` (default upcoming only: `eventDateTime > now`, sorted `eventDateTime ASC`).
+- **Success (`200 OK`):**
+  ```json
+  {
+    "events": [
+      {
+        "id": "uuid",
+        "eventCode": "CON-2026-01",
+        "name": "Summer Jazz Night",
+        "venue": "Grand Symphony Hall",
+        "category": "CONCERT",
+        "eventDateTime": "2026-12-25T19:00:00.000Z",
+        "ticketPrice": 75.5,
+        "availableSeats": 100
+      }
+    ]
+  }
+  ```
+
+### `GET /api/events/search`
+- **Query Params (all optional):**
+  - `name` (string, case-insensitive substring)
+  - `venue` (string, case-insensitive substring)
+  - `category` (`CONCERT | CONFERENCE | SPORTS | THEATRE`)
+  - `startDate` (ISO date/datetime, `>=`)
+  - `endDate` (ISO date/datetime, `<=`)
+  - `minPrice` (number `>= 0`)
+  - `maxPrice` (number `>= 0`)
+- **Validation:** Reject invalid `category`, negative prices, `minPrice > maxPrice`, invalid date formats, or `startDate > endDate` with `400`.
+- **Success (`200 OK`):** Returns `{ "events": [ ... ] }` (upcoming by default unless date range explicitly spans otherwise—clarified in [technical-decisions.md](file:///C:/Users/DELL/Desktop/Event-Ticket-Booking-System-TDD/docs/technical-decisions.md)).
+
+### `PUT /api/events/:id` (`ADMIN` only)
+- **Request:** Updatable fields (`eventCode`, `name`, `venue`, `category`, `eventDateTime`, `ticketPrice`, `availableSeats` — partial or full payload validated cleanly).
+- **Success (`200 OK`):** Returns `{ "event": { ... } }`.
+- **Errors:** `400`, `401`, `403`, `404 NOT_FOUND`, `409 CONFLICT` (duplicate `eventCode`).
+
+### `DELETE /api/events/:id` (`ADMIN` only)
+- **Success (`200 OK`):** Returns `{ "message": "Event deleted successfully", "id": "uuid" }`.
+- **Errors:** `400` (invalid UUID), `401`, `403`, `404 NOT_FOUND`, `409 CONFLICT` (cannot delete event with existing booking records).
+
+### `POST /api/events/:id/add-seats` (`ADMIN` only)
+- **Request:**
+  ```json
+  {
+    "seats": 25
+  }
+  ```
+  - Validation: `seats` integer `>= 1`.
+- **Success (`200 OK`):** Returns `{ "event": { ...updatedEvent } }`.
+- **Errors:** `400`, `401`, `403`, `404 NOT_FOUND`.
+
+### `POST /api/events/:id/book` (Authenticated)
+- **Request:**
+  ```json
+  {
+    "tickets": 2
+  }
+  ```
+  - Validation: `tickets` integer `>= 1`.
+- **Success (`201 Created`):**
+  ```json
+  {
+    "booking": {
+      "id": "uuid",
+      "userId": "uuid",
+      "eventId": "uuid",
+      "tickets": 2,
+      "totalPrice": 151.0,
+      "status": "CONFIRMED",
+      "bookedAt": "2026-12-11T15:10:00.000Z"
+    },
+    "remainingSeats": 98
+  }
+  ```
+- **Errors:** `400` (invalid `tickets` or event ID), `401`, `404` (event not found), `409 CONFLICT` (sold out / insufficient seats / past event).
+
+### `GET /api/bookings/me` (Authenticated)
+- **Success (`200 OK`):**
+  ```json
+  {
+    "bookings": [
+      {
+        "id": "uuid",
+        "tickets": 2,
+        "totalPrice": 151.0,
+        "status": "CONFIRMED",
+        "bookedAt": "2026-12-11T15:10:00.000Z",
+        "cancelledAt": null,
+        "event": {
+          "id": "uuid",
+          "eventCode": "CON-2026-01",
+          "name": "Summer Jazz Night",
+          "venue": "Grand Symphony Hall",
+          "category": "CONCERT",
+          "eventDateTime": "2026-12-25T19:00:00.000Z",
+          "ticketPrice": 75.5
+        }
+      }
+    ]
+  }
+  ```
+- **Errors:** `401 UNAUTHORIZED`.
+
+### `POST /api/bookings/:id/cancel` (Authenticated Owner)
+- **Request:** Empty body `{}` (no payload required).
+- **Success (`200 OK`):**
+  ```json
+  {
+    "booking": {
+      "id": "uuid",
+      "status": "CANCELLED",
+      "cancelledAt": "2026-12-11T15:15:00.000Z",
+      "tickets": 2,
+      "totalPrice": 151.0
+    },
+    "restoredSeats": 2
+  }
+  ```
+- **Errors:** `400` (invalid UUID), `401`, `403 FORBIDDEN` (not booking owner), `404 NOT_FOUND`, `409 CONFLICT` (already cancelled or event already started).
+
+---
+[ ] Reviewed

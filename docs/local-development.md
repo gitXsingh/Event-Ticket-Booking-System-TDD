@@ -1,0 +1,61 @@
+# Local Development
+
+## Prerequisites
+
+- Node.js 20 or newer
+- npm 10 or newer
+- Docker Desktop with the Linux engine running
+
+## PostgreSQL
+
+The repository uses Docker Compose for reproducible development and test databases:
+
+```powershell
+docker compose up -d postgres
+docker compose ps
+docker compose exec postgres pg_isready -U event_ticket -d event_ticket_dev
+```
+
+The container creates two databases on first initialization:
+
+- `event_ticket_dev` for local development
+- `event_ticket_test` for integration tests
+
+The database volume is named `event-ticket-postgres-data`. Initialization scripts run only when
+the volume is created for the first time.
+
+Prisma migrations are checked into `backend/prisma/migrations/`. Apply them after dependencies are
+installed with `npm run db:deploy --workspace backend` for a reproducible database schema.
+
+## Application setup
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+npm install
+npm run prisma:generate --workspace backend
+npm run db:migrate --workspace backend
+```
+
+Do not commit `.env` files. The committed `.env.example` files contain development-only placeholders.
+
+## Authentication boundary
+
+The approved authentication design uses a JWT in a `Secure`, `HttpOnly`, `SameSite=Lax` cookie. The
+browser does not receive the JWT in a JSON response or store it in local storage. State-changing
+requests will use a synchronizer-token CSRF check: the server issues a readable CSRF cookie and the
+frontend echoes that value in an `X-CSRF-Token` header. Production deployments must use HTTPS and
+set the cookie `Secure` flag.
+
+JWT authentication middleware and authorization are intentionally deferred to a later feature slice;
+CSRF token issuance and enforcement are active for the registration and login endpoints.
+
+## Quality commands
+
+```powershell
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+```
+
+Integration tests should run against `TEST_DATABASE_URL`, never the development database.
