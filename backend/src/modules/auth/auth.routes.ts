@@ -3,9 +3,9 @@ import type { Express, RequestHandler, Response } from 'express';
 import { ForbiddenError } from '../../errors/app-error.js';
 import { loginUser, registerUser } from './auth.service.js';
 import { loginSchema, registrationSchema } from './auth.validation.js';
+import { signToken } from './jwt.js';
 import { hashPassword, verifyPassword } from './password.js';
 import type { UserRepository } from './user.repository.js';
-import jwt from 'jsonwebtoken';
 
 type AuthRouteOptions = {
   userRepository: UserRepository;
@@ -45,12 +45,10 @@ function csrfProtection(cookieName: string): RequestHandler {
 
 function setSessionCookie(
   response: Response,
-  user: { id: string; email: string; role: string },
+  user: { id: string; email: string; role: 'USER' | 'ADMIN' },
   options: AuthRouteOptions,
 ) {
-  const token = jwt.sign({ sub: user.id, email: user.email, role: user.role }, options.jwtSecret, {
-    expiresIn: '1h',
-  });
+  const token = signToken({ id: user.id, email: user.email, role: user.role }, options.jwtSecret);
 
   response.cookie(options.cookieName, token, {
     httpOnly: true,
