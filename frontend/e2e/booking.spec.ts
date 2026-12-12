@@ -53,9 +53,9 @@ test('discovers, searches, books, reviews, and cancels a booking', async ({ page
   await page.getByRole('link', { name: 'My tickets' }).click();
   await expect(page).toHaveURL(/\/my-tickets$/);
   await expect(page.getByRole('heading', { name: event.name })).toBeVisible();
-  await expect(page.getByText('CONFIRMED')).toBeVisible();
+  await expect(page.getByText('CONFIRMED', { exact: true })).toBeVisible();
   await expect(page.getByText('2 tickets')).toBeVisible();
-  await expect(page.getByText('$40.00')).toBeVisible();
+  await expect(page.getByText('₹40.00')).toBeVisible();
 
   await page.getByRole('button', { name: 'Cancel booking' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Confirm cancellation' }).click();

@@ -57,7 +57,7 @@ describe('event discovery pages', () => {
     expect(await screen.findByRole('heading', { name: 'Summer Jazz Night' })).toBeVisible();
     expect(screen.getByText('JAZZ-2026')).toBeVisible();
     expect(screen.getByText('Grand Symphony Hall')).toBeVisible();
-    expect(screen.getByText('$75.50')).toBeVisible();
+    expect(screen.getByText('₹75.50')).toBeVisible();
     expect(screen.getByText('100 seats left')).toBeVisible();
     expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeVisible();
   });

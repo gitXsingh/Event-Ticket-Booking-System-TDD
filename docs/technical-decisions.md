@@ -17,7 +17,7 @@
 
 - **ASM-01 (No Payment Gateway):** Ticket booking confirms immediately against seat availability; `totalPrice` is calculated and stored without external Stripe/PayPal payment capture.
 - **ASM-02 (Whole-Booking Cancellation):** `POST /api/bookings/:id/cancel` cancels the entire booking record (`tickets` all returned), rather than partial ticket count cancellation.
-- **ASM-03 (Single Currency):** Prices represent a single currency (e.g., USD `$`, formatted consistently in the frontend).
+- **ASM-03 (Single Currency):** Prices are denominated in Indian rupees (INR) and formatted consistently in the frontend.
 - **ASM-04 (Public Event Creation Window):** `POST /api/events` expects future `eventDateTime` (`> now`) in normal admin usage; tests requiring past-event scenarios can seed past timestamps directly in DB integration tests (or via explicit test helper).
 - **ASM-05 (Search Default Scope):** `GET /api/events/search` defaults to upcoming events (`eventDateTime > now`) unless `startDate`/`endDate` filters explicitly specify a window, keeping search consistent with upcoming browsing.
 - **ASM-06 (Admin Account Provisioning):** Because public `/api/auth/register` must never allow self-assigning `ADMIN`, initial admin accounts are created via a controlled database seed script (`prisma/seed.ts` / CLI bootstrap) using environment-configured credentials.

@@ -29,7 +29,7 @@ function formatDate(value: string) {
 }
 
 function price(value: number) {
-  return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(value);
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
 }
 
 function eventError(reason: unknown) {

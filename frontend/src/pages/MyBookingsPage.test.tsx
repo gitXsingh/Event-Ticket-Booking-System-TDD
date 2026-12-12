@@ -75,7 +75,7 @@ describe('my bookings page', () => {
     expect(await screen.findAllByRole('heading', { name: 'Summer Jazz Night' })).toHaveLength(2);
     expect(screen.getByText('CONFIRMED')).toBeVisible();
     expect(screen.getByText('CANCELLED')).toBeVisible();
-    expect(screen.getAllByText('$151.00')).toHaveLength(2);
+    expect(screen.getAllByText('₹151.00')).toHaveLength(2);
     expect(screen.getAllByText('2 tickets')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Cancel booking' })).toBeVisible();
   });

@@ -119,25 +119,70 @@ tests. Run them with `npm run test:e2e --workspace frontend`.
 
 ## Screenshots
 
-These screenshots were captured from the running Vite application:
+Captured from the running Vite application using local-only demo accounts (`test1@gmail.com` as a
+user and `admin1@gmail.com` as an admin) with the same disposable password. The accounts and sample
+events are in the local development database only; they are not seeded into a fresh clone. Prices
+are displayed in Indian rupees (INR).
 
 ![Ticket Booth home page](docs/screenshots/home.png)
 
-![Ticket Booth login page](docs/screenshots/login.png)
-
-The repository does not yet contain an authenticated-session screenshot of the admin or booking pages.
+| Page or state                    | Screenshot                                                                          |
+| -------------------------------- | ----------------------------------------------------------------------------------- |
+| Registration                     | [register.png](docs/screenshots/register.png)                                       |
+| Sign in                          | [login.png](docs/screenshots/login.png)                                             |
+| Event discovery                  | [events.png](docs/screenshots/events.png)                                           |
+| Search results                   | [search-results.png](docs/screenshots/search-results.png)                           |
+| Event details                    | [event-details.png](docs/screenshots/event-details.png)                             |
+| Booking form                     | [booking-form.png](docs/screenshots/booking-form.png)                               |
+| Booking confirmation             | [booking-confirmation.png](docs/screenshots/booking-confirmation.png)               |
+| My tickets                       | [my-tickets.png](docs/screenshots/my-tickets.png)                                   |
+| Cancellation confirmation dialog | [booking-cancellation-dialog.png](docs/screenshots/booking-cancellation-dialog.png) |
+| Cancelled booking                | [booking-cancelled.png](docs/screenshots/booking-cancelled.png)                     |
+| Admin dashboard                  | [admin-dashboard.png](docs/screenshots/admin-dashboard.png)                         |
+| Dark theme                       | [events-dark.png](docs/screenshots/events-dark.png)                                 |
+| Mobile event discovery           | [events-mobile.png](docs/screenshots/events-mobile.png)                             |
 
 ## My AI Usage
 
-OpenAI Codex was used as the development agent in this private repository. It inspected the repository,
-read the project specifications, used the Bee TDD-practices workflow from Incubyte's `ai-plugins` repository,
-implemented the vertical slices with test-first RED-GREEN-REFACTOR evidence, ran shell-based quality checks,
-reviewed diffs, and pushed dedicated commits. The local Playwright CLI was used to capture the screenshots in
-this README. No AI-generated application dependencies, secrets, or fabricated test results were added.
+### Tools used
 
-The available workspace did not contain exported AI conversation files or an existing `prompts/` archive.
-Conversation histories therefore remain to be exported manually if the assessment requires the complete archive;
-none have been fabricated or rewritten here.
+- **OpenAI Codex** was used as the primary AI development agent in this repository.
+- **Incubyte Bee**, specifically its Bee TDD-practices and clean-code workflow guidance from the
+  `incubyte/ai-plugins` repository, was used to structure the development process.
+- **Playwright through Codex** was used to exercise the real browser application and capture the
+  original documented screenshots.
+- **GitHub Copilot in VS Code** was used in a later session to switch displayed prices to INR, prepare
+  local-only Indian demo data, capture the expanded screenshot gallery, and update this documentation.
+  This session is not part of the archived Codex JSONL history and must be exported separately if the
+  assessment requires every AI session.
+
+### How AI was used
+
+Codex inspected the existing repository, specifications, architecture, database design, and API
+contracts before making changes. It used test-first RED-GREEN-REFACTOR development for the backend
+and frontend slices, including authentication, event management, searching, ticket booking, booking
+history, cancellation, and administrator workflows. It helped write unit, integration, component,
+and real-browser tests; investigated the Docker/PostgreSQL test environment; reviewed diffs and
+security-sensitive behavior; updated development documentation; and ran formatting, linting,
+type-checking, tests, coverage, and production builds.
+
+AI output was reviewed against the specifications and actual command results. The database-backed
+tests were run against PostgreSQL rather than replaced with an in-memory substitute, and browser
+tests used deterministic database fixtures instead of mocked API responses.
+
+### Reflection
+
+Using Codex accelerated repository exploration, repetitive test scaffolding, and cross-layer tracing
+between the React frontend, Express API, Prisma schema, and PostgreSQL behavior. The Bee workflow
+kept the work focused on small test-first increments and made failures useful during implementation.
+The main benefit was faster feedback across the full stack; the main responsibility remained human
+review of business rules, security boundaries, concurrency behavior, generated changes, and real test
+results. AI suggestions were not accepted as proof of correctness until the relevant checks passed.
+
+The complete recoverable Codex conversation history is archived as original-format JSONL files under
+[`prompts/`](prompts/), with an inventory in [`docs/ai-history-inventory.md`](docs/ai-history-inventory.md).
+No ChatGPT conversation export is claimed because no assessment-specific ChatGPT transcript was
+recoverable locally; any such history must be exported manually.
 
 ## Further documentation
 
