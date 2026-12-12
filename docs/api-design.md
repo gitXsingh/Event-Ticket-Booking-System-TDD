@@ -120,7 +120,7 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
     "availableSeats": 100
   }
   ```
-  - Validation: `eventCode` (non-empty 2–64 chars, trimmed uppercase), `category` in `["CONCERT", "CONFERENCE", "SPORTS", "THEATRE"]`, `eventDateTime` valid future ISO date, `ticketPrice >= 0`, `availableSeats` integer `>= 0`.
+  - Validation: `eventCode` (non-empty 2–64 chars, trimmed uppercase), `category` in `["CONCERT", "CONFERENCE", "SPORTS", "THEATRE"]`, `eventDateTime` valid future ISO date, `ticketPrice >= 0` with at most two decimal places, `availableSeats` positive whole number (`>= 1`).
 - **Success (`201 Created`):** Returns `{ "event": { ... } }`.
 - **Errors:** `400 VALIDATION_ERROR`, `401`, `403`, `409 CONFLICT` (duplicate `eventCode`).
 

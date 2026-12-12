@@ -3,6 +3,8 @@ import express from 'express';
 import helmet from 'helmet';
 import { errorHandler } from './middleware/error-handler.js';
 import { registerAuthRoutes } from './modules/auth/auth.routes.js';
+import { registerEventRoutes } from './modules/events/event.routes.js';
+import type { EventRepository } from './modules/events/event.repository.js';
 import type { UserRepository } from './modules/auth/user.repository.js';
 
 type DatabaseHealthClient = {
@@ -12,6 +14,7 @@ type DatabaseHealthClient = {
 type AppOptions = {
   database: DatabaseHealthClient;
   userRepository?: UserRepository;
+  eventRepository?: EventRepository;
   jwtSecret?: string;
   cookieName?: string;
   csrfCookieName?: string;
@@ -37,6 +40,15 @@ export function createApp(options: AppOptions) {
       cookieName: options.cookieName ?? 'event_ticket_session',
       csrfCookieName: options.csrfCookieName ?? 'event_ticket_csrf',
       secureCookies: options.secureCookies ?? false,
+    });
+  }
+
+  if (options.eventRepository && options.jwtSecret) {
+    registerEventRoutes(app, {
+      eventRepository: options.eventRepository,
+      jwtSecret: options.jwtSecret,
+      cookieName: options.cookieName ?? 'event_ticket_session',
+      csrfCookieName: options.csrfCookieName ?? 'event_ticket_csrf',
     });
   }
 

@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto';
-import type { Express, RequestHandler, Response } from 'express';
-import { ForbiddenError } from '../../errors/app-error.js';
+import type { Express, Response } from 'express';
+import { sendValidationError } from '../../http/validation.js';
 import { authenticate } from '../../middleware/authenticate.js';
+import { csrfProtection } from '../../middleware/csrf-protection.js';
 import { loginUser, registerUser } from './auth.service.js';
 import { loginSchema, registrationSchema } from './auth.validation.js';
 import { signToken } from './jwt.js';
@@ -16,34 +17,6 @@ type AuthRouteOptions = {
   csrfCookieName: string;
   secureCookies: boolean;
 };
-
-function sendValidationError(
-  response: Response,
-  issues: { path: PropertyKey[]; message: string }[],
-) {
-  response.status(400).json({
-    error: {
-      code: 'VALIDATION_ERROR',
-      message: 'Request validation failed',
-      details: issues.map((issue) => ({
-        field: issue.path.map(String).join('.') || undefined,
-        message: issue.message,
-      })),
-    },
-  });
-}
-
-function csrfProtection(cookieName: string): RequestHandler {
-  return (request, _response, next) => {
-    const cookieToken = request.cookies[cookieName];
-    const headerToken = request.get('X-CSRF-Token');
-    if (!cookieToken || !headerToken || cookieToken !== headerToken) {
-      next(new ForbiddenError('CSRF_INVALID', 'A valid CSRF token is required.'));
-      return;
-    }
-    next();
-  };
-}
 
 function setSessionCookie(
   response: Response,

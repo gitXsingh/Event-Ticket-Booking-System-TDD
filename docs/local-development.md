@@ -51,6 +51,10 @@ for protected routes. Logout requires the same CSRF token used by other state-ch
 clears the session cookie using matching security attributes. CSRF token issuance and enforcement are
 active for registration, login, and logout.
 
+The admin event-creation endpoint is available at `POST /api/events`. It requires an authenticated
+`ADMIN` session and CSRF token, accepts a future event date, a non-negative ticket price with at most
+two decimal places, and a positive whole-number seat count.
+
 ## Quality commands
 
 ```powershell
