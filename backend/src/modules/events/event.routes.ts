@@ -4,9 +4,14 @@ import { sendValidationError } from '../../http/validation.js';
 import { authenticate } from '../../middleware/authenticate.js';
 import { authorize } from '../../middleware/authorize.js';
 import { csrfProtection } from '../../middleware/csrf-protection.js';
-import { createEvent, getEventById, listUpcomingEvents } from './event.service.js';
+import { createEvent, getEventById, listUpcomingEvents, searchEvents } from './event.service.js';
 import type { EventRepository } from './event.repository.js';
-import { eventCreationSchema, eventIdSchema, eventListingQuerySchema } from './event.validation.js';
+import {
+  eventCreationSchema,
+  eventIdSchema,
+  eventListingQuerySchema,
+  eventSearchQuerySchema,
+} from './event.validation.js';
 
 type EventRouteOptions = {
   eventRepository: EventRepository;
@@ -27,6 +32,17 @@ export function registerEventRoutes(app: Express, options: EventRouteOptions) {
       ...parsed.data,
       now: new Date(),
     });
+    response.status(200).json(result);
+  });
+
+  app.get('/api/events/search', async (request, response) => {
+    const parsed = eventSearchQuerySchema.safeParse(request.query);
+    if (!parsed.success) {
+      sendValidationError(response, parsed.error.issues);
+      return;
+    }
+
+    const result = await searchEvents(options.eventRepository, parsed.data);
     response.status(200).json(result);
   });
 

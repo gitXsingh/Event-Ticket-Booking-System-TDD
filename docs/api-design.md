@@ -162,8 +162,12 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
   - `endDate` (ISO date/datetime, `<=`)
   - `minPrice` (number `>= 0`)
   - `maxPrice` (number `>= 0`)
-- **Validation:** Reject invalid `category`, negative prices, `minPrice > maxPrice`, invalid date formats, or `startDate > endDate` with `400`.
-- **Success (`200 OK`):** Returns `{ "events": [ ... ] }` (upcoming by default unless date range explicitly spans otherwise—clarified in [technical-decisions.md](file:///C:/Users/DELL/Desktop/Event-Ticket-Booking-System-TDD/docs/technical-decisions.md)).
+  - `page` (positive integer, default `1`)
+  - `limit` (integer `1–100`, default `20`)
+- **Validation:** Reject invalid `category`, negative or over-precision prices, `minPrice > maxPrice`, invalid date formats, `startDate > endDate`, or invalid pagination with `400`.
+- **Success (`200 OK`):** Returns the same event and pagination structure as `GET /api/events`.
+  Results are upcoming by default; providing either date bound uses the explicit date window and may
+  include past events, as clarified in [technical-decisions.md](file:///C:/Users/DELL/Desktop/Event-Ticket-Booking-System-TDD/docs/technical-decisions.md).
 
 ### `PUT /api/events/:id` (`ADMIN` only)
 - **Request:** Updatable fields (`eventCode`, `name`, `venue`, `category`, `eventDateTime`, `ticketPrice`, `availableSeats` — partial or full payload validated cleanly).

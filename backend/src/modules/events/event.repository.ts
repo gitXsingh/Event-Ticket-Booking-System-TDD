@@ -30,9 +30,20 @@ export type ListUpcomingEventsInput = {
   now: Date;
 };
 
+export type SearchEventsInput = ListUpcomingEventsInput & {
+  name?: string;
+  venue?: string;
+  category?: EventCategory;
+  startDate?: Date;
+  endDate?: Date;
+  minPrice?: number;
+  maxPrice?: number;
+};
+
 export interface EventRepository {
   create(input: CreateEventInput): Promise<EventRecord>;
   listUpcoming(input: ListUpcomingEventsInput): Promise<{ events: EventRecord[]; total: number }>;
+  search(input: SearchEventsInput): Promise<{ events: EventRecord[]; total: number }>;
   findById(id: string): Promise<EventRecord | null>;
 }
 
@@ -51,14 +62,38 @@ export class PrismaEventRepository implements EventRepository {
   }
 
   async listUpcoming({ skip, take, now }: ListUpcomingEventsInput) {
-    const where = { eventDateTime: { gt: now } };
+    return this.search({ skip, take, now });
+  }
+
+  async search(input: SearchEventsInput) {
+    const eventDateTime =
+      input.startDate || input.endDate
+        ? {
+            ...(input.startDate ? { gte: input.startDate } : {}),
+            ...(input.endDate ? { lte: input.endDate } : {}),
+          }
+        : { gt: input.now };
+    const ticketPrice =
+      input.minPrice !== undefined || input.maxPrice !== undefined
+        ? {
+            ...(input.minPrice !== undefined ? { gte: input.minPrice } : {}),
+            ...(input.maxPrice !== undefined ? { lte: input.maxPrice } : {}),
+          }
+        : undefined;
+    const where: Prisma.EventWhereInput = {
+      eventDateTime,
+      ...(input.name ? { name: { contains: input.name, mode: 'insensitive' } } : {}),
+      ...(input.venue ? { venue: { contains: input.venue, mode: 'insensitive' } } : {}),
+      ...(input.category ? { category: input.category } : {}),
+      ...(ticketPrice ? { ticketPrice } : {}),
+    };
     const [total, events] = await this.database.$transaction([
       this.database.event.count({ where }),
       this.database.event.findMany({
         where,
         orderBy: [{ eventDateTime: 'asc' }, { id: 'asc' }],
-        skip,
-        take,
+        skip: input.skip,
+        take: input.take,
       }),
     ]);
     return { events, total };

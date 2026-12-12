@@ -1,5 +1,5 @@
-import type { EventRepository, EventRecord } from './event.repository.js';
-import type { EventCreationInput } from './event.validation.js';
+import type { EventRepository, EventRecord, SearchEventsInput } from './event.repository.js';
+import type { EventCreationInput, EventSearchQuery } from './event.validation.js';
 
 export function serializeEvent(event: EventRecord) {
   return {
@@ -31,15 +31,41 @@ export async function listUpcomingEvents(
     now: input.now,
   });
 
+  return serializePaginatedEvents(result, input.page, input.limit);
+}
+
+function serializePaginatedEvents(
+  result: { events: EventRecord[]; total: number },
+  page: number,
+  limit: number,
+) {
   return {
     events: result.events.map(serializeEvent),
-    pagination: {
-      page: input.page,
-      limit: input.limit,
-      total: result.total,
-      totalPages: Math.ceil(result.total / input.limit),
-    },
+    pagination: { page, limit, total: result.total, totalPages: Math.ceil(result.total / limit) },
   };
+}
+
+export async function searchEvents(
+  repository: EventRepository,
+  input: EventSearchQuery,
+  now = new Date(),
+) {
+  const { page, limit, name, venue, category, startDate, endDate, minPrice, maxPrice } = input;
+  const repositoryInput: SearchEventsInput = {
+    skip: (page - 1) * limit,
+    take: limit,
+    now,
+  };
+  if (name !== undefined) repositoryInput.name = name;
+  if (venue !== undefined) repositoryInput.venue = venue;
+  if (category !== undefined) repositoryInput.category = category;
+  if (startDate !== undefined) repositoryInput.startDate = startDate;
+  if (endDate !== undefined) repositoryInput.endDate = endDate;
+  if (minPrice !== undefined) repositoryInput.minPrice = minPrice;
+  if (maxPrice !== undefined) repositoryInput.maxPrice = maxPrice;
+
+  const result = await repository.search(repositoryInput);
+  return serializePaginatedEvents(result, page, limit);
 }
 
 export async function getEventById(id: string, repository: EventRepository) {

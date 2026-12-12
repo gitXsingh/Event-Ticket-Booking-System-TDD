@@ -59,6 +59,10 @@ Public event browsing is available through `GET /api/events?page=1&limit=20` and
 `GET /api/events/:id`. Listing responses include pagination metadata, exclude past events, and use
 deterministic date/id ordering.
 
+Public event search is available through `GET /api/events/search` with optional name, venue, category,
+date-range, price-range, page, and limit filters. Search uses PostgreSQL filtering and keeps the same
+pagination metadata and deterministic ordering; explicit date bounds may include past events.
+
 ## Quality commands
 
 ```powershell

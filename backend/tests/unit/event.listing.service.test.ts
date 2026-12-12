@@ -21,6 +21,7 @@ describe('event listing services', () => {
     const repository: EventRepository = {
       create: vi.fn(),
       listUpcoming: vi.fn().mockResolvedValue({ events: [event], total: 3 }),
+      search: vi.fn(),
       findById: vi.fn(),
     };
 
@@ -45,6 +46,7 @@ describe('event listing services', () => {
     const repository: EventRepository = {
       create: vi.fn(),
       listUpcoming: vi.fn(),
+      search: vi.fn(),
       findById: vi.fn().mockResolvedValue(event),
     };
 
