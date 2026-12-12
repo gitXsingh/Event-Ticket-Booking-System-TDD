@@ -130,3 +130,16 @@ npm test
 ```
 
 Integration tests should run against `TEST_DATABASE_URL`, never the development database.
+
+The Playwright suite uses the real frontend, backend, and PostgreSQL test database. It starts the
+backend on port 3001 and the Vite frontend on port 5174, seeds isolated records through Prisma, and
+cleans them up after each test:
+
+```powershell
+npm run test:e2e --workspace frontend
+```
+
+The Vite development proxy forwards `/api` requests to the backend. Override its target with
+`VITE_DEV_API_PROXY_TARGET` when running the browser suite against a different backend host. Browser
+coverage includes registration, session restoration, logout, protected routes, event discovery,
+search/details, booking/cancellation, responsive navigation, and administrator event management.

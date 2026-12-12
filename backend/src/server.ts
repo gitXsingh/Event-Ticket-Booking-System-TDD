@@ -2,10 +2,14 @@ import { createApp } from './app.js';
 import { environment } from './config/env.js';
 import { prisma } from './db/prisma.js';
 import { PrismaUserRepository } from './modules/auth/user.repository.js';
+import { PrismaEventRepository } from './modules/events/event.repository.js';
+import { PrismaBookingRepository } from './modules/bookings/booking.repository.js';
 
 const app = createApp({
   database: prisma,
   userRepository: new PrismaUserRepository(prisma),
+  eventRepository: new PrismaEventRepository(prisma),
+  bookingRepository: new PrismaBookingRepository(prisma),
   jwtSecret: environment.JWT_SECRET,
   cookieName: environment.COOKIE_NAME,
   csrfCookieName: environment.CSRF_COOKIE_NAME,

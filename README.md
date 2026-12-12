@@ -110,14 +110,12 @@ npm run test:integration --workspace backend
 npm run build
 ```
 
-The frontend test suite currently passes 37 tests with 92.68% statement coverage. The backend run has
-112 passing non-database tests, while 102 PostgreSQL integration tests are blocked in the current environment:
-the Docker API named pipe is inaccessible and `localhost:5432` is unreachable. The full backend run therefore
-ended with 13 database-dependent suites failing during setup. These integration tests must be rerun after Docker
-and PostgreSQL connectivity are restored; they are not treated as passing.
-
-Playwright is configured in `frontend/playwright.config.ts`, but `frontend/e2e` currently contains only `.gitkeep`.
-No Playwright E2E journey has been claimed as passing.
+The frontend unit/component suite currently passes 37 tests with 89% statement coverage in the
+current coverage configuration. With
+Docker Desktop PostgreSQL available, the complete backend suite passes 214 tests across 41 files,
+and the Playwright suite passes 10 browser tests across Chromium desktop and Pixel 5 mobile projects.
+The browser tests use isolated Prisma fixtures against `event_ticket_test`; they are not mocked API
+tests. Run them with `npm run test:e2e --workspace frontend`.
 
 ## Screenshots
 

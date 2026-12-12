@@ -8,4 +8,6 @@ coverage/
 .DS_Store
 .claude/bee-state.local.md
 backend/prisma/migrations/*/migration_lock.toml
+frontend/playwright-report/
+frontend/test-results/
 
