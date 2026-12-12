@@ -1,11 +1,12 @@
 import type { Express } from 'express';
+import { NotFoundError } from '../../errors/app-error.js';
 import { sendValidationError } from '../../http/validation.js';
 import { authenticate } from '../../middleware/authenticate.js';
 import { authorize } from '../../middleware/authorize.js';
 import { csrfProtection } from '../../middleware/csrf-protection.js';
-import { createEvent } from './event.service.js';
+import { createEvent, getEventById, listUpcomingEvents } from './event.service.js';
 import type { EventRepository } from './event.repository.js';
-import { eventCreationSchema } from './event.validation.js';
+import { eventCreationSchema, eventIdSchema, eventListingQuerySchema } from './event.validation.js';
 
 type EventRouteOptions = {
   eventRepository: EventRepository;
@@ -15,6 +16,34 @@ type EventRouteOptions = {
 };
 
 export function registerEventRoutes(app: Express, options: EventRouteOptions) {
+  app.get('/api/events', async (request, response) => {
+    const parsed = eventListingQuerySchema.safeParse(request.query);
+    if (!parsed.success) {
+      sendValidationError(response, parsed.error.issues);
+      return;
+    }
+
+    const result = await listUpcomingEvents(options.eventRepository, {
+      ...parsed.data,
+      now: new Date(),
+    });
+    response.status(200).json(result);
+  });
+
+  app.get('/api/events/:id', async (request, response) => {
+    const parsed = eventIdSchema.safeParse(request.params.id);
+    if (!parsed.success) {
+      sendValidationError(response, parsed.error.issues);
+      return;
+    }
+
+    const event = await getEventById(parsed.data, options.eventRepository);
+    if (!event) {
+      throw new NotFoundError('Event not found.');
+    }
+    response.status(200).json({ event });
+  });
+
   app.post(
     '/api/events',
     authenticate({ cookieName: options.cookieName, jwtSecret: options.jwtSecret }),

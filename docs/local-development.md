@@ -55,6 +55,10 @@ The admin event-creation endpoint is available at `POST /api/events`. It require
 `ADMIN` session and CSRF token, accepts a future event date, a non-negative ticket price with at most
 two decimal places, and a positive whole-number seat count.
 
+Public event browsing is available through `GET /api/events?page=1&limit=20` and
+`GET /api/events/:id`. Listing responses include pagination metadata, exclude past events, and use
+deterministic date/id ordering.
+
 ## Quality commands
 
 ```powershell

@@ -30,3 +30,12 @@ export const eventCreationSchema = z.object({
 });
 
 export type EventCreationInput = z.infer<typeof eventCreationSchema>;
+
+export const eventListingQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+export const eventIdSchema = z.string().uuid();
+
+export type EventListingQuery = z.infer<typeof eventListingQuerySchema>;

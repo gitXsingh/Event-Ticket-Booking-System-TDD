@@ -24,8 +24,16 @@ export type CreateEventInput = {
   availableSeats: number;
 };
 
+export type ListUpcomingEventsInput = {
+  skip: number;
+  take: number;
+  now: Date;
+};
+
 export interface EventRepository {
   create(input: CreateEventInput): Promise<EventRecord>;
+  listUpcoming(input: ListUpcomingEventsInput): Promise<{ events: EventRecord[]; total: number }>;
+  findById(id: string): Promise<EventRecord | null>;
 }
 
 export class PrismaEventRepository implements EventRepository {
@@ -40,5 +48,23 @@ export class PrismaEventRepository implements EventRepository {
       }
       throw error;
     }
+  }
+
+  async listUpcoming({ skip, take, now }: ListUpcomingEventsInput) {
+    const where = { eventDateTime: { gt: now } };
+    const [total, events] = await this.database.$transaction([
+      this.database.event.count({ where }),
+      this.database.event.findMany({
+        where,
+        orderBy: [{ eventDateTime: 'asc' }, { id: 'asc' }],
+        skip,
+        take,
+      }),
+    ]);
+    return { events, total };
+  }
+
+  findById(id: string) {
+    return this.database.event.findUnique({ where: { id } });
   }
 }

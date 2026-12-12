@@ -125,7 +125,9 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
 - **Errors:** `400 VALIDATION_ERROR`, `401`, `403`, `409 CONFLICT` (duplicate `eventCode`).
 
 ### `GET /api/events`
-- **Query Params:** Optional `?includePast=false` (default upcoming only: `eventDateTime > now`, sorted `eventDateTime ASC`).
+- **Query Params:** Optional `page` (default `1`, minimum `1`) and `limit` (default `20`, range `1–100`).
+- **Behavior:** Returns upcoming events only (`eventDateTime > now`), sorted by `eventDateTime ASC` and then
+  `id ASC` for deterministic pagination.
 - **Success (`200 OK`):**
   ```json
   {
@@ -140,9 +142,16 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
         "ticketPrice": 75.5,
         "availableSeats": 100
       }
-    ]
+    ],
+    "pagination": { "page": 1, "limit": 20, "total": 1, "totalPages": 1 }
   }
   ```
+- **Errors:** `400 VALIDATION_ERROR` for invalid pagination values.
+
+### `GET /api/events/:id`
+- **Authentication:** Public.
+- **Success (`200 OK`):** Returns `{ "event": { ... } }` using the public event representation above.
+- **Errors:** `400 VALIDATION_ERROR` for an invalid UUID, `404 NOT_FOUND` when the event does not exist.
 
 ### `GET /api/events/search`
 - **Query Params (all optional):**

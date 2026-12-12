@@ -1,7 +1,7 @@
 import type { EventRepository, EventRecord } from './event.repository.js';
 import type { EventCreationInput } from './event.validation.js';
 
-function serializeEvent(event: EventRecord) {
+export function serializeEvent(event: EventRecord) {
   return {
     id: event.id,
     eventCode: event.eventCode,
@@ -19,4 +19,30 @@ function serializeEvent(event: EventRecord) {
 export async function createEvent(input: EventCreationInput, repository: EventRepository) {
   const event = await repository.create(input);
   return serializeEvent(event);
+}
+
+export async function listUpcomingEvents(
+  repository: EventRepository,
+  input: { page: number; limit: number; now: Date },
+) {
+  const result = await repository.listUpcoming({
+    skip: (input.page - 1) * input.limit,
+    take: input.limit,
+    now: input.now,
+  });
+
+  return {
+    events: result.events.map(serializeEvent),
+    pagination: {
+      page: input.page,
+      limit: input.limit,
+      total: result.total,
+      totalPages: Math.ceil(result.total / input.limit),
+    },
+  };
+}
+
+export async function getEventById(id: string, repository: EventRepository) {
+  const event = await repository.findById(id);
+  return event ? serializeEvent(event) : null;
 }
