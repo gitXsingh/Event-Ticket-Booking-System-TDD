@@ -7,6 +7,7 @@ import { csrfProtection } from '../../middleware/csrf-protection.js';
 import {
   createEvent,
   deleteEvent,
+  addSeats,
   getEventById,
   listUpcomingEvents,
   searchEvents,
@@ -15,6 +16,7 @@ import {
 import type { EventRepository } from './event.repository.js';
 import {
   eventCreationSchema,
+  addSeatsSchema,
   eventIdSchema,
   eventListingQuerySchema,
   eventSearchQuerySchema,
@@ -122,6 +124,29 @@ export function registerEventRoutes(app: Express, options: EventRouteOptions) {
 
       const result = await deleteEvent(parsedId.data, options.eventRepository);
       response.status(200).json(result);
+    },
+  );
+
+  app.post(
+    '/api/events/:id/add-seats',
+    authenticate({ cookieName: options.cookieName, jwtSecret: options.jwtSecret }),
+    authorize('ADMIN'),
+    csrfProtection(options.csrfCookieName),
+    async (request, response) => {
+      const parsedId = eventIdSchema.safeParse(request.params.id);
+      if (!parsedId.success) {
+        sendValidationError(response, parsedId.error.issues);
+        return;
+      }
+
+      const parsed = addSeatsSchema.safeParse(request.body);
+      if (!parsed.success) {
+        sendValidationError(response, parsed.error.issues);
+        return;
+      }
+
+      const event = await addSeats(parsedId.data, parsed.data.seats, options.eventRepository);
+      response.status(200).json({ event });
     },
   );
 }

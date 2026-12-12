@@ -71,6 +71,10 @@ Admin events without booking records can be deleted through `DELETE /api/events/
 foreign-key protection rejects deletion with `409 CONFLICT` when confirmed or cancelled booking history
 exists; the endpoint requires the normal ADMIN session and CSRF token.
 
+Seat inventory can be increased through `POST /api/events/:id/add-seats` with `{ "seats": N }`, where
+`N` is a positive whole number. The update uses an atomic PostgreSQL increment and requires the normal
+ADMIN session and CSRF token; it does not modify event details or booking records.
+
 ## Quality commands
 
 ```powershell

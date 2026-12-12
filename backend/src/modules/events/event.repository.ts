@@ -48,6 +48,10 @@ export type UpdateEventInput = {
   ticketPrice?: number;
 };
 
+export type AddSeatsInput = {
+  seats: number;
+};
+
 export interface EventRepository {
   create(input: CreateEventInput): Promise<EventRecord>;
   listUpcoming(input: ListUpcomingEventsInput): Promise<{ events: EventRecord[]; total: number }>;
@@ -55,6 +59,7 @@ export interface EventRepository {
   findById(id: string): Promise<EventRecord | null>;
   update(id: string, input: UpdateEventInput): Promise<EventRecord>;
   delete(id: string): Promise<void>;
+  addSeats(id: string, seats: number): Promise<EventRecord>;
 }
 
 export class PrismaEventRepository implements EventRepository {
@@ -134,6 +139,20 @@ export class PrismaEventRepository implements EventRepository {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
         throw new ConflictError('Event cannot be deleted because booking records exist.');
       }
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw new NotFoundError('Event not found.');
+      }
+      throw error;
+    }
+  }
+
+  async addSeats(id: string, seats: number) {
+    try {
+      return await this.database.event.update({
+        where: { id },
+        data: { availableSeats: { increment: seats } },
+      });
+    } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
         throw new NotFoundError('Event not found.');
       }

@@ -47,6 +47,11 @@ export async function deleteEvent(id: string, repository: EventRepository) {
   return { message: 'Event deleted successfully.', id };
 }
 
+export async function addSeats(id: string, seats: number, repository: EventRepository) {
+  const event = await repository.addSeats(id, seats);
+  return serializeEvent(event);
+}
+
 export async function listUpcomingEvents(
   repository: EventRepository,
   input: { page: number; limit: number; now: Date },

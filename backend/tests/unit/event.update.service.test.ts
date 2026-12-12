@@ -25,6 +25,7 @@ describe('event update service', () => {
       findById: vi.fn(),
       update: vi.fn().mockResolvedValue(event),
       delete: vi.fn(),
+      addSeats: vi.fn(),
     };
     const input = { name: 'Updated Name', ticketPrice: 125.5 };
 

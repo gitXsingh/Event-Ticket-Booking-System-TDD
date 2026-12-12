@@ -55,6 +55,12 @@ export const eventUpdateSchema = z
 
 export type EventUpdateInput = z.infer<typeof eventUpdateSchema>;
 
+export const addSeatsSchema = z.object({
+  seats: z.number().int().min(1),
+});
+
+export type AddSeatsInput = z.infer<typeof addSeatsSchema>;
+
 export const eventListingQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),

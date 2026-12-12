@@ -25,6 +25,7 @@ describe('event listing services', () => {
       findById: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
+      addSeats: vi.fn(),
     };
 
     await expect(
@@ -52,6 +53,7 @@ describe('event listing services', () => {
       findById: vi.fn().mockResolvedValue(event),
       update: vi.fn(),
       delete: vi.fn(),
+      addSeats: vi.fn(),
     };
 
     await expect(getEventById('00000000-0000-4000-8000-000000000001', repository)).resolves.toEqual(

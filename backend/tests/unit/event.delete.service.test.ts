@@ -11,6 +11,7 @@ describe('event deletion service', () => {
       findById: vi.fn(),
       update: vi.fn(),
       delete: vi.fn().mockResolvedValue(undefined),
+      addSeats: vi.fn(),
     };
 
     await expect(deleteEvent('00000000-0000-4000-8000-000000000001', repository)).resolves.toEqual({

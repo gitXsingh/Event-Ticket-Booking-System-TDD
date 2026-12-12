@@ -25,6 +25,7 @@ describe('event search service', () => {
       findById: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
+      addSeats: vi.fn(),
     };
     const input = {
       name: 'jazz',
