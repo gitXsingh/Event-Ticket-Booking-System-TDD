@@ -36,6 +36,7 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
 | `GET` | `/api/health` | Public | Any | DB health check | `200` |
 | `POST` | `/api/auth/register` | Public | Any | Register new `USER` account | `201` |
 | `POST` | `/api/auth/login` | Public | Any | Authenticate and issue JWT | `200` |
+| `GET` | `/api/auth/me` | Required | `USER` / `ADMIN` | Restore the verified session identity | `200` |
 | `POST` | `/api/events` | Required | `ADMIN` | Create event | `201` |
 | `GET` | `/api/events` | Public | Any | List upcoming events | `200` |
 | `GET` | `/api/events/search` | Public | Any | Search & filter events | `200` |
@@ -106,6 +107,12 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
 - **Invalid sessions:** The session cookie is cleared when present, while invalid or expired tokens
   still receive the generic `401 UNAUTHORIZED` response.
 - **Errors:** `401 UNAUTHORIZED`, `403 CSRF_INVALID`.
+
+### `GET /api/auth/me` (Authenticated)
+- **Authentication:** Requires a valid session cookie. This read-only endpoint does not require CSRF.
+- **Identity:** Returns only the verified JWT identity; headers, query parameters, and request bodies are ignored.
+- **Success (`200 OK`):** Returns `{ "user": { "id": "uuid", "email": "user@example.com", "role": "USER" } }`.
+- **Errors:** `401 UNAUTHORIZED` for missing, malformed, expired, incorrectly signed, or invalid-claim tokens.
 
 ### `POST /api/events` (`ADMIN` only)
 - **Request:**

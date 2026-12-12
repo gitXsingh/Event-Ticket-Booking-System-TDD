@@ -3,7 +3,7 @@ import type { Express, Response } from 'express';
 import { sendValidationError } from '../../http/validation.js';
 import { authenticate } from '../../middleware/authenticate.js';
 import { csrfProtection } from '../../middleware/csrf-protection.js';
-import { loginUser, registerUser } from './auth.service.js';
+import { loginUser, registerUser, serializeAuthenticatedUser } from './auth.service.js';
 import { loginSchema, registrationSchema } from './auth.validation.js';
 import { signToken } from './jwt.js';
 import { hashPassword, verifyPassword } from './password.js';
@@ -39,6 +39,14 @@ export function registerAuthRoutes(app: Express, options: AuthRouteOptions) {
     });
     response.status(200).json({ csrfToken: token });
   });
+
+  app.get(
+    '/api/auth/me',
+    authenticate({ cookieName: options.cookieName, jwtSecret: options.jwtSecret }),
+    (request, response) => {
+      response.status(200).json({ user: serializeAuthenticatedUser(request.user!) });
+    },
+  );
 
   app.post(
     '/api/auth/register',

@@ -1,10 +1,15 @@
 import { ConflictError, UnauthorizedError } from '../../errors/app-error.js';
 import type { LoginInput, RegistrationInput } from './auth.validation.js';
 import type { UserRepository, UserRecord } from './user.repository.js';
+import type { AuthenticatedUser } from './types.js';
 
 type PasswordHasher = (password: string) => Promise<string>;
 
 export type SafeUser = Omit<UserRecord, 'passwordHash'>;
+
+export function serializeAuthenticatedUser(user: AuthenticatedUser): AuthenticatedUser {
+  return { id: user.id, email: user.email, role: user.role };
+}
 
 type RegistrationDetails = Omit<RegistrationInput, 'role'> &
   Partial<Pick<RegistrationInput, 'role'>>;
