@@ -102,6 +102,11 @@ Seat inventory can be increased through `POST /api/events/:id/add-seats` with `{
 `N` is a positive whole number. The update uses an atomic PostgreSQL increment and requires the normal
 ADMIN session and CSRF token; it does not modify event details or booking records.
 
+The protected `/admin` route provides the frontend event-management surface for administrators:
+create events, edit editable details, add seats, and request deletion with explicit confirmation. The
+backend remains authoritative for role checks, validation, duplicate event codes, and deletion conflicts
+when booking history exists.
+
 Authenticated users can book through `POST /api/events/:id/book` with `{ "tickets": N }`. The endpoint
 requires the normal USER or ADMIN session and CSRF token. Inventory is conditionally decremented and the
 confirmed booking is created in one PostgreSQL transaction, preserving the booking-time price and preventing

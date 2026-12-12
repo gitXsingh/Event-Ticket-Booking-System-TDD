@@ -800,6 +800,82 @@ h2 {
   gap: 10px;
   margin-top: 24px;
 }
+.admin-page .page-intro {
+  max-width: 42rem;
+}
+.admin-create-form {
+  margin: 2rem 0;
+  padding: 1.5rem;
+}
+.admin-form-grid,
+.admin-event-actions {
+  display: grid;
+  gap: 1rem;
+}
+.admin-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 1rem 0 1.25rem;
+}
+.admin-event-list {
+  display: grid;
+  gap: 1.25rem;
+}
+.admin-event-card {
+  padding: 1.25rem;
+}
+.admin-event-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 2px dashed var(--line);
+  padding-bottom: 1rem;
+}
+.admin-event-summary h2 {
+  margin: 0.35rem 0;
+}
+.admin-availability {
+  display: grid;
+  align-content: start;
+  justify-items: end;
+  gap: 0.15rem;
+  text-align: right;
+}
+.admin-availability strong:first-child {
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: 1.8rem;
+}
+.admin-availability span {
+  font-size: 0.78rem;
+}
+.admin-event-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 1rem;
+}
+.admin-inline-form {
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+  border: 1px solid var(--line);
+  padding: 1rem;
+}
+.admin-inline-form h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.admin-inline-form select,
+.admin-form-grid select {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.72rem;
+  font: inherit;
+}
+.success-message {
+  color: #247343;
+  font-weight: 700;
+}
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -875,6 +951,8 @@ h2 {
     padding-bottom: 72px;
   }
   .search-fields,
+  .admin-form-grid,
+  .admin-event-actions,
   .event-grid {
     grid-template-columns: 1fr;
   }
@@ -890,6 +968,13 @@ h2 {
   }
   .booking-details {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-event-summary {
+    display: grid;
+  }
+  .admin-availability {
+    justify-items: start;
+    text-align: left;
   }
   .footer-inner {
     flex-direction: column;

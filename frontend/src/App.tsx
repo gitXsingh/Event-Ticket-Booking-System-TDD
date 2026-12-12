@@ -1,13 +1,14 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from './layouts/AppShell';
 import { HomePage } from './pages/HomePage';
-import { NotFoundPage, PlaceholderPage } from './pages/PlaceholderPage';
+import { NotFoundPage } from './pages/PlaceholderPage';
 import { EventDetailPage, EventsPage } from './pages/EventPages';
 import { ThemeProvider } from './theme/ThemeProvider';
 import { AuthProvider } from './auth/AuthContext';
 import { RequireAdmin, RequireAuth } from './auth/RouteGuards';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { MyBookingsPage } from './pages/MyBookingsPage';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
 
 export function App() {
   return (
@@ -24,7 +25,7 @@ export function App() {
               <Route element={<RequireAuth />}>
                 <Route path="my-tickets" element={<MyBookingsPage />} />
                 <Route element={<RequireAdmin />}>
-                  <Route path="admin" element={<PlaceholderPage section="admin" />} />
+                  <Route path="admin" element={<AdminDashboardPage />} />
                 </Route>
               </Route>
               <Route path="*" element={<NotFoundPage />} />
