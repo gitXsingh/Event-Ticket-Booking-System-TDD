@@ -3,9 +3,9 @@ import { sendValidationError } from '../../http/validation.js';
 import { authenticate } from '../../middleware/authenticate.js';
 import { authorize } from '../../middleware/authorize.js';
 import { csrfProtection } from '../../middleware/csrf-protection.js';
-import { createBooking } from './booking.service.js';
+import { createBooking, listBookingHistory } from './booking.service.js';
 import type { BookingRepository } from './booking.repository.js';
-import { bookingCreationSchema } from './booking.validation.js';
+import { bookingCreationSchema, bookingHistoryQuerySchema } from './booking.validation.js';
 import { eventIdSchema } from '../events/event.validation.js';
 
 type BookingRouteOptions = {
@@ -16,6 +16,25 @@ type BookingRouteOptions = {
 };
 
 export function registerBookingRoutes(app: Express, options: BookingRouteOptions) {
+  app.get(
+    '/api/bookings/me',
+    authenticate({ cookieName: options.cookieName, jwtSecret: options.jwtSecret }),
+    authorize('USER', 'ADMIN'),
+    async (request, response) => {
+      const parsed = bookingHistoryQuerySchema.safeParse(request.query);
+      if (!parsed.success) {
+        sendValidationError(response, parsed.error.issues);
+        return;
+      }
+
+      const result = await listBookingHistory(options.bookingRepository, {
+        ...parsed.data,
+        userId: request.user!.id,
+      });
+      response.status(200).json(result);
+    },
+  );
+
   app.post(
     '/api/events/:id/book',
     authenticate({ cookieName: options.cookieName, jwtSecret: options.jwtSecret }),

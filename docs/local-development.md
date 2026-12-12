@@ -80,6 +80,10 @@ requires the normal USER or ADMIN session and CSRF token. Inventory is condition
 confirmed booking is created in one PostgreSQL transaction, preserving the booking-time price and preventing
 overselling under concurrent requests.
 
+Booking history is available at `GET /api/bookings/me` for both USER and ADMIN sessions. It supports the
+standard `page` and `limit` query parameters, includes confirmed and cancelled bookings with their related
+public event details, and always scopes results to the verified session identity.
+
 ## Quality commands
 
 ```powershell

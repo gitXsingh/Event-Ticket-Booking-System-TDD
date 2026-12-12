@@ -1,5 +1,6 @@
 import { Prisma, PrismaClient, type BookingStatus } from '@prisma/client';
 import { ConflictError, NotFoundError } from '../../errors/app-error.js';
+import type { EventRecord } from '../events/event.repository.js';
 
 export type BookingRecord = {
   id: string;
@@ -22,8 +23,21 @@ export type BookingCreationResult = {
   remainingSeats: number;
 };
 
+export type ListBookingsInput = {
+  userId: string;
+  skip: number;
+  take: number;
+};
+
+export type BookingHistoryRecord = BookingRecord & {
+  event: EventRecord;
+};
+
 export interface BookingRepository {
   createConfirmedBooking(input: CreateBookingInput): Promise<BookingCreationResult>;
+  listByUser(
+    input: ListBookingsInput,
+  ): Promise<{ bookings: BookingHistoryRecord[]; total: number }>;
 }
 
 export class PrismaBookingRepository implements BookingRepository {
@@ -61,5 +75,20 @@ export class PrismaBookingRepository implements BookingRepository {
 
       return { booking, remainingSeats: event.availableSeats };
     });
+  }
+
+  async listByUser({ userId, skip, take }: ListBookingsInput) {
+    const where = { userId };
+    const [total, bookings] = await this.database.$transaction([
+      this.database.booking.count({ where }),
+      this.database.booking.findMany({
+        where,
+        include: { event: true },
+        orderBy: [{ bookedAt: 'desc' }, { id: 'desc' }],
+        skip,
+        take,
+      }),
+    ]);
+    return { total, bookings };
   }
 }

@@ -20,6 +20,7 @@ describe('booking service', () => {
   it('creates and safely serializes a booking result', async () => {
     const repository: BookingRepository = {
       createConfirmedBooking: vi.fn().mockResolvedValue({ booking, remainingSeats: 3 }),
+      listByUser: vi.fn(),
     };
 
     await expect(

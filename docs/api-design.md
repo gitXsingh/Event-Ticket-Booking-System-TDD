@@ -232,6 +232,11 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
   insufficient seats / past event).
 
 ### `GET /api/bookings/me` (Authenticated)
+- **Authentication:** Requires an authenticated `USER` or `ADMIN` session. Ownership is always derived from
+  the verified JWT; query parameters, request bodies, and headers cannot select another user.
+- **Query:** Optional `page` (positive integer, default `1`) and `limit` (integer `1–100`, default `20`).
+  Results include both `CONFIRMED` and `CANCELLED` bookings, ordered newest first with a stable booking-ID
+  tie-breaker.
 - **Success (`200 OK`):**
   ```json
   {
@@ -253,10 +258,12 @@ All error responses (`4xx` / `5xx`) use one standardized envelope:
           "ticketPrice": 75.5
         }
       }
-    ]
+    ],
+    "pagination": { "page": 1, "limit": 20, "total": 1, "totalPages": 1 }
   }
   ```
-- **Errors:** `401 UNAUTHORIZED`.
+- **Empty pages:** Return `bookings: []` with the normal pagination metadata.
+- **Errors:** `400 VALIDATION_ERROR` for invalid pagination and `401 UNAUTHORIZED`.
 
 ### `POST /api/bookings/:id/cancel` (Authenticated Owner)
 - **Request:** Empty body `{}` (no payload required).
