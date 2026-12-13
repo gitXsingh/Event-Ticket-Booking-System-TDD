@@ -7,7 +7,7 @@ All requirements use stable IDs (`FR-*`) for traceability. Exact REST payloads l
 - **FR-AUTH-01 (User Registration):** Users can register via `POST /api/auth/register` with name, email, and password. Passwords are hashed using `bcrypt` before storage; duplicate emails are rejected.
 - **FR-AUTH-02 (User Login):** Registered users can authenticate via `POST /api/auth/login` with email and password and receive a signed JWT containing user identity and role. Invalid credentials return an authentication error without revealing whether email or password failed.
 - **FR-AUTH-03 (Role Support):** The system supports `USER` and `ADMIN` roles. Public self-registration always assigns `USER` (see [technical-decisions.md](file:///C:/Users/DELL/Desktop/Event-Ticket-Booking-System-TDD/docs/technical-decisions.md) regarding admin provisioning).
-- **FR-AUTH-04 (Protected Routes & RBAC):** Backend middleware verifies the Bearer JWT on protected endpoints, attaches authenticated user context (`userId`, `role`), and restricts admin-only endpoints to `ADMIN`.
+- **FR-AUTH-04 (Protected Routes & RBAC):** Backend middleware verifies the signed JWT from the secure `httpOnly` session cookie on protected endpoints, attaches authenticated user context (`id`, `email`, `role`), and restricts admin-only endpoints to `ADMIN`. State-changing authenticated requests also require the synchronizer-token CSRF check.
 
 ## 2. Event Management & Search (`FR-EVT` / `FR-SRCH`)
 

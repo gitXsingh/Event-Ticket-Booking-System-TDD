@@ -152,7 +152,6 @@ are displayed in Indian rupees (INR).
 - **Playwright through Codex** was used to exercise the real browser application and capture the
   original documented screenshots.
 
-
 ### How AI was used
 
 Codex inspected the existing repository, specifications, architecture, database design, and API
@@ -178,7 +177,7 @@ results. AI suggestions were not accepted as proof of correctness until the rele
 
 The complete recoverable Codex conversation history is archived as original-format JSONL files under
 [`prompts/`](prompts/), with an inventory in [`docs/ai-history-inventory.md`](docs/ai-history-inventory.md).
-No ChatGPT conversation export is claimed because no assessment-specific ChatGPT transcript was
+No ChatGPT conversation export is claimed because no project-specific ChatGPT transcript was
 recoverable locally; any such history must be exported manually.
 
 ## Further documentation
@@ -188,4 +187,4 @@ recoverable locally; any such history must be exported manually.
 - [Database design](docs/database-design.md)
 - [Testing strategy](docs/testing-strategy.md)
 - [Technical decisions](docs/technical-decisions.md)
-- [Final assessment-readiness audit](specs/requirements-traceability.md#final-assessment-readiness-audit)
+- [Final project-readiness audit](specs/requirements-traceability.md#final-project-readiness-audit)

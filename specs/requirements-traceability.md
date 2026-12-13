@@ -35,43 +35,39 @@ Maps every functional requirement (`FR-*`) and business rule (`BR-*`) to accepta
 ---
 [ ] Reviewed
 
-## Final Assessment-Readiness Audit
+## Final Project-Readiness Audit
 
 Audited against the current repository on 2026-12-12. This report records evidence from the current tree and
 test runs. `PASS` means implementation and available tests support the requirement; `BLOCKED` means the test
 could not execute because PostgreSQL was unreachable; `GAP` means evidence or implementation is missing;
 `DOC-CONFLICT` means supplied documents disagree with the approved implementation decisions.
 
-| Assessment area | Implementation evidence | Supporting tests | Status |
+| Project area | Implementation evidence | Supporting tests | Status |
 | :--- | :--- | :--- | :--- |
-| Registration, bcrypt, duplicate email, default USER, safe response | `backend/src/modules/auth/auth.routes.ts`, `auth.service.ts`, `auth.validation.ts`, `user.repository.ts` | `backend/tests/unit/auth*.test.ts`, `backend/tests/integration/auth.registration.test.ts` | BLOCKED for DB integration; unit coverage PASS |
-| Login, normalized email, generic errors, cookie JWT, CSRF | `backend/src/modules/auth/auth.routes.ts`, `jwt.ts`, `session-cookie.ts`, `frontend/src/pages/AuthPages.tsx` | auth unit tests, `auth.login.test.ts`, `AuthPages.test.tsx` | BLOCKED for DB integration; unit/frontend coverage PASS |
+| Registration, bcrypt, duplicate email, default USER, safe response | `backend/src/modules/auth/auth.routes.ts`, `auth.service.ts`, `auth.validation.ts`, `user.repository.ts` | `backend/tests/unit/auth*.test.ts`, `backend/tests/integration/auth.registration.test.ts` | PASS |
+| Login, normalized email, generic errors, cookie JWT, CSRF | `backend/src/modules/auth/auth.routes.ts`, `jwt.ts`, `session-cookie.ts`, `frontend/src/pages/AuthPages.tsx` | auth unit tests, `auth.login.test.ts`, `AuthPages.test.tsx` | PASS |
 | JWT authentication and role authorization | `backend/src/middleware/authenticate.ts`, `authorize.ts`, `frontend/src/auth/RouteGuards.tsx` | `auth.middleware.test.ts`, `auth.authorization.test.ts`, `authorize.test.ts`, `App.test.tsx` | PASS for executable tests |
-| Logout and session restoration | `auth.routes.ts`, `frontend/src/auth/AuthContext.tsx` | `auth.me.test.ts`, `auth.logout.test.ts`, `AuthContext.test.tsx` | BLOCKED for DB integration; unit/frontend coverage PASS |
-| Public event listing, details, pagination, ordering | `backend/src/modules/events/event.routes.ts`, `event.service.ts`, `event.repository.ts`, `frontend/src/pages/EventPages.tsx` | `event.listing.test.ts`, listing unit tests, `EventPages.test.tsx` | BLOCKED for DB integration; unit/frontend coverage PASS |
-| Event search and filters | event routes, validation, repository, and `EventPages.tsx` | `event.search.test.ts`, search unit tests, `EventPages.test.tsx` | BLOCKED for DB integration; unit/frontend coverage PASS |
-| Admin create/update/delete/add-seats | event routes/services, `frontend/src/pages/AdminDashboardPage.tsx`, `frontend/src/api/admin-api.ts` | event integration/unit suites, `AdminDashboardPage.test.tsx`, `admin-api.test.tsx` | BLOCKED for DB integration; frontend coverage PASS |
-| Transactional booking and oversell protection | booking routes/service/repository and Prisma schema/migration | `booking.creation.test.ts`, booking unit/concurrency scenarios, `BookingControls.test.tsx` | BLOCKED for DB integration; unit/frontend coverage PASS |
-| Booking history ownership and pagination | booking routes/service and `MyBookingsPage.tsx` | `booking.history.test.ts`, history unit tests, `MyBookingsPage.test.tsx` | BLOCKED for DB integration; unit/frontend coverage PASS |
-| Cancellation ownership, timing, atomic seat restoration | booking routes/service/repository and `MyBookingsPage.tsx` | `booking.cancellation.test.ts`, cancellation unit tests, `MyBookingsPage.test.tsx` | BLOCKED for DB integration; unit/frontend coverage PASS |
+| Logout and session restoration | `auth.routes.ts`, `frontend/src/auth/AuthContext.tsx` | `auth.me.test.ts`, `auth.logout.test.ts`, `AuthContext.test.tsx` | PASS |
+| Public event listing, details, pagination, ordering | `backend/src/modules/events/event.routes.ts`, `event.service.ts`, `event.repository.ts`, `frontend/src/pages/EventPages.tsx` | `event.listing.test.ts`, listing unit tests, `EventPages.test.tsx` | PASS |
+| Event search and filters | event routes, validation, repository, and `EventPages.tsx` | `event.search.test.ts`, search unit tests, `EventPages.test.tsx` | PASS |
+| Admin create/update/delete/add-seats | event routes/services, `frontend/src/pages/AdminDashboardPage.tsx`, `frontend/src/api/admin-api.ts` | event integration/unit suites, `AdminDashboardPage.test.tsx`, `admin-api.test.tsx` | PASS |
+| Transactional booking and oversell protection | booking routes/service/repository and Prisma schema/migration | `booking.creation.test.ts`, booking unit/concurrency scenarios, `BookingControls.test.tsx` | PASS |
+| Booking history ownership and pagination | booking routes/service and `MyBookingsPage.tsx` | `booking.history.test.ts`, history unit tests, `MyBookingsPage.test.tsx` | PASS |
+| Cancellation ownership, timing, atomic seat restoration | booking routes/service/repository and `MyBookingsPage.tsx` | `booking.cancellation.test.ts`, cancellation unit tests, `MyBookingsPage.test.tsx` | PASS |
 | React/HTML/CSS/Tailwind foundation | React/TypeScript pages and semantic elements; `frontend/src/index.css` imports Tailwind v4; Vite plugin is in `frontend/vite.config.ts` | frontend component/page tests and build | PASS for React/HTML/CSS; GAP if meaningful Tailwind utility usage is mandatory because styling is primarily custom CSS |
-| Responsive/accessibility requirements | semantic forms, labels, focus styles, responsive CSS, theme support | component tests and screenshot review | PARTIAL; no automated WCAG or responsive Playwright assertions |
-| End-to-end journeys | Playwright configured, but `frontend/e2e` contains only `.gitkeep` | none | GAP: AC-S7-01 and AC-S7-02 are not verified |
+| Responsive/accessibility requirements | semantic forms, labels, focus styles, responsive CSS, theme support | component tests, responsive Playwright tests, and screenshot review | PARTIAL; no automated WCAG audit is configured |
+| End-to-end journeys | `frontend/e2e/*.spec.ts`, Playwright desktop/mobile projects | real frontend/backend/PostgreSQL Playwright suite: 10 passed | PASS |
 
 ### Integration environment finding
 
 `docker-compose.yml` defines PostgreSQL 16 on host port 5432 and `backend/.env.example` points both
-`DATABASE_URL` and `TEST_DATABASE_URL` at `localhost:5432`. The current host reported Docker API permission
-denied for `npipe:////./pipe/dockerDesktopLinuxEngine`, and `Test-NetConnection localhost -Port 5432` returned
-`TcpTestSucceeded: False`. The backend integration suite failed at `database.$connect()` with
-`PrismaClientInitializationError: Can't reach database server at localhost:5432`. No project-side URL mismatch
-was found; this is an unavailable/permission-blocked Docker/PostgreSQL service. No in-memory substitute or
-weakened assertion was introduced.
+`DATABASE_URL` and `TEST_DATABASE_URL` at `localhost:5432`. Docker Desktop PostgreSQL was restored and
+the complete backend suite was executed against the real test database: 41 test files and 214 tests passed.
+The Playwright suite also used the real PostgreSQL test database and passed 10 desktop/mobile browser tests.
+No in-memory substitute or weakened assertion was introduced.
 
 ### Genuine documentation/specification conflicts
 
-- `specs/functional-requirements.md` describes protected authentication as Bearer JWT, while the approved
-  technical decision and implementation use an `httpOnly` cookie JWT plus CSRF protection.
 - `FR-EVT-03` mentions updating `eventCode`, while `docs/api-design.md` and the approved decision make
   `eventCode` immutable through PUT.
 - Some traceability rows name controller files that do not exist; this repository uses route/service/repository
@@ -81,8 +77,6 @@ weakened assertion was introduced.
 
 ### Delivery gaps remaining
 
-1. Restore Docker Desktop named-pipe access and PostgreSQL on port 5432, then rerun all backend integration and
-   concurrency tests against `TEST_DATABASE_URL`.
-2. Add and run real Playwright journeys for user booking/history/cancellation and admin event management.
-3. Add automated responsive and WCAG checks if AC-S7-02 is a hard assessment gate.
-4. Export available Codex/Bee conversation history into root `prompts/` if the assessment requires it.
+1. Add an automated WCAG audit if AC-S7-02 is a hard project gate.
+2. Add automated responsive and WCAG checks if AC-S7-02 is a hard project gate.
+3. Export available Codex/Bee conversation history into root `prompts/` if the project requires it.

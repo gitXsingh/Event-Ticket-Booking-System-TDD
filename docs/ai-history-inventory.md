@@ -4,7 +4,7 @@ Archive date: 2026-12-12
 
 ## Recoverable Codex history
 
-The local Codex session store contains one assessment-related parent thread:
+The local Codex session store contains one project-related parent thread:
 
 - Parent thread: `01a268fc-b61c-7da2-ad2f-6ab31ed04509`
 - Title: `Inspect Bee Codex compatibility`
@@ -27,19 +27,19 @@ machine paths were redacted. No messages were summarized or reconstructed.
 | `prompts/codex-01a268fc-b61c-7da2-ad2f-6ab31ed04509-part-06.jsonl` | `rollout-2026-12-12T19-19-29-01a26a84-1000-7682-831c-841480e7630e.jsonl` | 332 | 332 |
 | `prompts/codex-01a268fc-b61c-7da2-ad2f-6ab31ed04509-part-07.jsonl` | `rollout-2026-12-12T21-17-38-01a26af0-3a50-7c73-95c4-4828f6379a0d.jsonl` | 89 | 89 |
 
-## Assessment topics present
+## Project topics present
 
 The parent thread contains the available Codex turns covering project/specification inspection,
 Bee/Codex setup, backend TDD and authentication, event and booking workflows, frontend design and
-integration, PostgreSQL debugging, final assessment audit, browser testing, and homepage copy.
+integration, PostgreSQL debugging, final project audit, browser testing, and homepage copy.
 
 ## Missing or unavailable history
 
 - No repository `prompts/` directory or prior conversation export existed before this archive.
-- No separate Codex parent thread for this assessment was found in local history.
-- The local ChatGPT listing did not identify an assessment-specific conversation. ChatGPT titles and
+- No separate Codex parent thread for this project was found in local history.
+- The local ChatGPT listing did not identify a project-specific conversation. ChatGPT titles and
   summaries are not sufficient evidence to classify unrelated chats, so none were copied.
-- Any assessment work performed in ChatGPT must be exported manually by the user and added under
+- Any project work performed in ChatGPT must be exported manually by the user and added under
   `prompts/`. No ChatGPT transcript is claimed as archived here.
 - The local Codex store contains Bee prompt templates under its private prompt directory, but those
   are reusable instructions, not conversation histories, and were not copied as transcripts.
